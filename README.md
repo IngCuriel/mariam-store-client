@@ -16,19 +16,37 @@ Aplicación web para clientes de Mini Super Curiel. Permite a los usuarios explo
 npm install
 ```
 
+## 🌍 Ambientes
+
+| Ambiente | URL | Proyecto Firebase | Rama | Deploy |
+|---|---|---|---|---|
+| Local | http://localhost:5173 | `minisupercuriel-dev` | cualquiera | `npm run dev` |
+| Dev (pruebas) | https://minisupercuriel-dev.web.app | `minisupercuriel-dev` | `develop` | `npm run deploy:dev` |
+| Prod | https://minisupercuriel-prod.web.app | `minisupercuriel-prod` | `main` | `npm run deploy:prod` |
+
+- Dev muestra una barra "Ambiente de pruebas" y el prefijo `[DEV]` en el título de la pestaña. Prod no muestra nada.
+- Los deploys son manuales. Detalle del flujo, requisitos y seguridad en [DEPLOYFIREBASE.md](./DEPLOYFIREBASE.md).
+- Los proyectos `mscurieldigital` y `minisupercurieldigital` son legacy y no se usan.
+
 ## 🛠️ Desarrollo
 
+Requiere Node 20.19 o superior (Vite 7).
+
 ```bash
-npm run dev
+npm run dev         # modo dev: usa .env.dev (Firebase dev)
+npm run dev:prod    # modo prod: usa .env.prod (usar con cuidado)
 ```
 
 La aplicación estará disponible en `http://localhost:5173`
 
-## 🏗️ Build para Producción
+## 🏗️ Build
 
 ```bash
-npm run build
+npm run build:dev    # build con .env.dev
+npm run build:prod   # build con .env.prod (también `npm run build`)
 ```
+
+La configuración por ambiente vive en `.env.dev` y `.env.prod` (solo valores públicos, versionados). Los secretos van en `.env.dev.local` / `.env.prod.local`, ignorados por git. Variables disponibles en `.env.example`.
 
 ## 📁 Estructura del Proyecto
 
@@ -53,9 +71,9 @@ mariam-store-client/
 
 ## 🌐 API
 
-La aplicación se conecta a:
-- Producción: `https://mariam-pos-web-api.onrender.com`
-- Desarrollo: `http://localhost:4000` (configurable en `src/config/api.js`)
+La URL del backend se define con `VITE_API_URL` en cada archivo de ambiente:
+- Dev y Prod: `https://mariam-pos-web-api.onrender.com` (por ahora comparten backend)
+- Backend local: define `VITE_API_URL=http://localhost:4000` en `.env.dev.local`
 
 ## 🖼️ Imágenes de Productos
 
