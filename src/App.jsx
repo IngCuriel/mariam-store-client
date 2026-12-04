@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { CartProvider } from './contexts/CartContext';
@@ -23,6 +23,9 @@ import OrderCheckout from './pages/OrderCheckout';
 import Addresses from './pages/Addresses';
 import Profile from './pages/Profile';
 import './App.css';
+
+// Landing de temporada: se carga bajo demanda para no engordar el bundle principal.
+const Navidad = lazy(() => import('./pages/Navidad'));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -72,6 +75,11 @@ function AppRoutes() {
           <Route path="/products" element={<Products />} />
            <Route path="/products/:id" element={<ProductDetail />} /> 
            <Route path="/cart" element={<Cart />} />
+          <Route path="/navidad" element={
+            <Suspense fallback={<div style={{ padding: '48px 16px', textAlign: 'center' }}>Cargando...</div>}>
+              <Navidad />
+            </Suspense>
+          } />
           <Route path="/orders" element={<ProtectedRoute><Orders /></ProtectedRoute>} />
           <Route path="/orders/:id" element={<ProtectedRoute><OrderDetail /></ProtectedRoute>} />
           <Route path="/orders/:id/checkout" element={<ProtectedRoute><OrderCheckout /></ProtectedRoute>} />

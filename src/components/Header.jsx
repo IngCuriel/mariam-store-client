@@ -140,7 +140,7 @@ export default function Header() {
               </span>
             </button>
             <Link to="/" className="header-logo" onClick={() => setShowMobileMenu(false)}>
-              <span className="header-logo-text">Mi Tienda en Línea</span>
+              <span className="header-logo-text">MiniSuper Curiel</span>
             </Link>
             <div className="header-mobile-right">
               {user && (
@@ -263,7 +263,7 @@ export default function Header() {
       <aside className={`mobile-sidebar ${showMobileMenu ? 'open' : ''}`}>
         <div className="sidebar-header">
           <div className="sidebar-logo">
-            <span>Mi Tienda en Línea</span>
+            <span>Mi Tienda</span>
           </div>
           <button
             className="sidebar-close"
