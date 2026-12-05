@@ -72,7 +72,8 @@ mariam-store-client/
 ## 🌐 API
 
 La URL del backend se define con `VITE_API_URL` en cada archivo de ambiente:
-- Dev y Prod: `https://mariam-pos-web-api.onrender.com` (por ahora comparten backend)
+- Dev: `https://dev-mariam-pos-web-api.onrender.com` (rama `develop`, base de datos propia)
+- Prod: `https://mariam-pos-web-api.onrender.com` (rama `main`)
 - Backend local: define `VITE_API_URL=http://localhost:4000` en `.env.dev.local`
 
 ## 🖼️ Imágenes de Productos
