@@ -28,3 +28,7 @@ dist-ssr
 
 # Firebase CLI cache (por máquina; con CRLF rompe el deploy)
 .firebase/
+
+# Fotos originales (38 MB, con metadatos EXIF/GPS del celular). Solo se versionan las optimizadas
+# de public/images, generadas con `npm run images`.
+imagenes/

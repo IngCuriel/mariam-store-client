@@ -80,7 +80,7 @@ export default function Footer() {
   const goToStore = (e) => {
     e.preventDefault();
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    navigate('/', { replace: true });
+    navigate('/products', { replace: true });
   };
 
   return (
@@ -143,7 +143,7 @@ export default function Footer() {
             <h3 className="footer-title">Comprar</h3>
             <ul className="footer-links">
               <li>
-                <Link to="/" className="footer-link" onClick={goToStore}>
+                <Link to="/products" className="footer-link" onClick={goToStore}>
                   <span className="footer-link-icon"><IconStore /></span>
                   <span>Tienda online</span>
                 </Link>

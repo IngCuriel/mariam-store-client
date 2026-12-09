@@ -16,7 +16,10 @@ export default function AnalyticsPageView() {
     
     // Registrar la vista de página
     logPageView(pageName, location.pathname);
-  }, [location, logPageView]);
+    // Solo la ruta cuenta como vista: un cambio de #ancla no es una página nueva.
+    // logPageView cambia en cada render, por eso no va en las dependencias.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.pathname]);
 
   return null; // Este componente no renderiza nada
 }
@@ -28,7 +31,8 @@ export default function AnalyticsPageView() {
  */
 function getPageNameFromPath(pathname) {
   const routeMap = {
-    '/': 'Tienda Online',
+    '/': 'Inicio',
+    '/navidad': 'Juguetón',
     '/products': 'Tienda Online',
     '/login': 'Iniciar Sesión',
     '/register': 'Registro',

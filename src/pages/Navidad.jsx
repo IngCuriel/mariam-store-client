@@ -10,6 +10,7 @@ import {
   EVENT_YEAR,
   formatEventDate,
 } from './navidad/jugueton';
+import { usePageMeta } from '../hooks/usePageMeta';
 import './Navidad.css';
 
 const BULB_COUNT = 16;
@@ -31,6 +32,12 @@ const STEPS = [
 
 /** Landing /navidad: registro de niños para el Juguetón. */
 export default function Navidad() {
+  usePageMeta({
+    title: `${EVENT_NAME} | MiniSuper Curiel`,
+    description: `Registra a tus peques en el ${EVENT_NAME} de MiniSuper Curiel y descarga su boleto de entrada.`,
+    path: '/navidad',
+  });
+
   return (
     <div className="xmas-page">
       <header className="xmas-hero">

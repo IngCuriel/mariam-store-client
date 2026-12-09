@@ -107,7 +107,7 @@ export default function Profile() {
       />
 
       <header className="profile-header">
-        <Link to="/" className="profile-back" aria-label="Volver a la tienda">
+        <Link to="/products" className="profile-back" aria-label="Volver a la tienda">
           ← Volver
         </Link>
         <h1 className="profile-title">Mi perfil</h1>

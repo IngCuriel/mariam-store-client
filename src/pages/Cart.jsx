@@ -254,7 +254,7 @@ export default function Cart() {
       <div className="cart-page">
         <div className="cart-container">
           <nav className="cart-breadcrumb">
-            <Link to="/">Inicio</Link>
+            <Link to="/products">Inicio</Link>
             <span>›</span>
             <Link to="/products">Productos</Link>
             <span>›</span>
@@ -269,9 +269,6 @@ export default function Cart() {
             <div className="cart-empty-actions">
               <Link to="/products" className="cart-btn-primary">
                 Ver productos
-              </Link>
-              <Link to="/" className="cart-btn-secondary">
-                Ir al inicio
               </Link>
             </div>
           </div>
@@ -338,7 +335,7 @@ export default function Cart() {
       <Toast open={toast.open} message={toast.message} type={toast.type} onClose={closeToast} />
       <div className="cart-container">
         <nav className="cart-breadcrumb">
-          <Link to="/">Inicio</Link>
+          <Link to="/products">Inicio</Link>
           <span>›</span>
           <Link to="/products">Productos</Link>
           <span>›</span>

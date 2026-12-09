@@ -22,7 +22,9 @@ npm install
 |---|---|---|---|---|
 | Local | http://localhost:5173 | `minisupercuriel-dev` | cualquiera | `npm run dev` |
 | Dev (pruebas) | https://minisupercuriel-dev.web.app | `minisupercuriel-dev` | `develop` | `npm run deploy:dev` |
-| Prod | https://minisupercuriel-prod.web.app | `minisupercuriel-prod` | `main` | `npm run deploy:prod` |
+| Prod | https://minisupercuriel.com | `minisupercuriel-prod` | `main` | `npm run deploy:prod` |
+
+La raíz (`/`) es el **sitio corporativo**; la tienda en línea vive en `/products` y no se enlaza desde el sitio corporativo hasta su lanzamiento (ver `VITE_STORE_PUBLIC` en [DEPLOYFIREBASE.md](./DEPLOYFIREBASE.md)).
 
 - Dev muestra una barra "Ambiente de pruebas" y el prefijo `[DEV]` en el título de la pestaña. Prod no muestra nada.
 - Los deploys son manuales. Detalle del flujo, requisitos y seguridad en [DEPLOYFIREBASE.md](./DEPLOYFIREBASE.md).
@@ -47,6 +49,12 @@ npm run build:prod   # build con .env.prod (también `npm run build`)
 ```
 
 La configuración por ambiente vive en `.env.dev` y `.env.prod` (solo valores públicos, versionados). Los secretos van en `.env.dev.local` / `.env.prod.local`, ignorados por git. Variables disponibles en `.env.example`.
+
+## 🏢 Sitio corporativo
+
+- Código: `src/pages/corporate/`. Los textos, el horario, los datos de contacto y la galería se editan en `corporateContent.js`.
+- Fotos y logo: se colocan en `imagenes/` y se optimizan con `npm run images` (salida en `public/images/`).
+- Detalles de publicación, lanzamiento de la tienda y DNS: [DEPLOYFIREBASE.md](./DEPLOYFIREBASE.md).
 
 ## 📁 Estructura del Proyecto
 

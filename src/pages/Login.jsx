@@ -47,7 +47,7 @@ export default function Login() {
       // Registrar evento de login en Analytics
       logLogin('email');
       // Redirigir a la ruta de retorno si existe, o a home
-      navigate(returnTo || '/');
+      navigate(returnTo || '/products');
     } catch (err) {
       setError(err.response?.data?.error || 'Error al iniciar sesión. Verifica tus credenciales.');
     } finally {

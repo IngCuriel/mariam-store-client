@@ -56,7 +56,7 @@ export default function BottomNav() {
   };
 
   const mainNavItems = [
-    { to: '/', label: 'Tienda', icon: IconHome, end: true },
+    { to: '/products', label: 'Tienda', icon: IconHome },
     { to: '/orders', label: 'Pedidos', icon: IconBox },
   ];
 

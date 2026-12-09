@@ -4,27 +4,65 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Mini Super Curiel - Tienda en línea</title>
+    <title>MiniSuper Curiel | Tu minisúper de confianza en Yutanduchi de Guerrero</title>
 
-    <!-- Identidad y contexto del sitio (tienda legítima de abarrotes) -->
+    <!-- Identidad del sitio corporativo. Cada ruta ajusta título, descripción y canónica (usePageMeta). -->
     <meta
       name="description"
-      content="Tienda en línea oficial de Mini Super Curiel, un minisúper de abarrotes. Explora productos y realiza pedidos para entrega o recolección en tienda."
+      content="Desde 1988, tu minisúper en el centro de Yutanduchi de Guerrero, Oaxaca: abarrotes, frutas y verduras, ropa, papelería, recargas y más."
     />
-    <meta name="author" content="Mini Super Curiel" />
+    <meta name="author" content="MiniSuper Curiel" />
     <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="https://minisupercurieldigital.web.app/" />
+    <meta name="theme-color" content="#DC143C" />
+    <link rel="canonical" href="https://minisupercuriel.com/" />
 
-    <!-- Open Graph: identidad clara para rastreadores y previsualizaciones -->
+    <!-- Open Graph: vista previa al compartir el enlace (imagen generada con `npm run images`) -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Mini Super Curiel" />
-    <meta property="og:title" content="Mini Super Curiel - Tienda en línea" />
+    <meta property="og:site_name" content="MiniSuper Curiel" />
+    <meta property="og:title" content="MiniSuper Curiel | Tu minisúper de confianza" />
     <meta
       property="og:description"
-      content="Tienda en línea oficial de Mini Super Curiel. Productos de abarrotes con entrega local y recolección en tienda."
+      content="Abarrotes, frutas y verduras, ropa, papelería, recargas y más en el centro de Yutanduchi de Guerrero, Oaxaca."
     />
-    <meta property="og:url" content="https://minisupercurieldigital.web.app/" />
+    <meta property="og:url" content="https://minisupercuriel.com/" />
     <meta property="og:locale" content="es_MX" />
+    <meta property="og:image" content="https://minisupercuriel.com/images/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Logotipo de MiniSuper Curiel" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Datos estructurados del negocio. Solo datos confirmados: sumar teléfono y horario cuando se confirmen. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Store",
+        "name": "MiniSuper Curiel",
+        "url": "https://minisupercuriel.com/",
+        "logo": "https://minisupercuriel.com/images/logo-640.webp",
+        "image": [
+          "https://minisupercuriel.com/images/og-image.jpg",
+          "https://minisupercuriel.com/images/fachada-1-1280.webp"
+        ],
+        "description": "Minisúper en el centro de Yutanduchi de Guerrero, Oaxaca: abarrotes, frutas y verduras, cremería, ropa y calzado, papelería, recargas y pago de servicios.",
+        "foundingDate": "1988",
+        "email": "minisuper.curiel@gmail.com",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Calle Progreso 10, Centro",
+          "addressLocality": "Yutanduchi de Guerrero",
+          "addressRegion": "Oaxaca",
+          "addressCountry": "MX"
+        },
+        "geo": {
+          "@type": "GeoCoordinates",
+          "latitude": 17.040945,
+          "longitude": -97.297917
+        },
+        "hasMap": "https://maps.app.goo.gl/mbfQhBDkkPqgNUN26",
+        "sameAs": ["https://www.facebook.com/minisuper.curiel"]
+      }
+    </script>
     <!-- Google Analytics 4 (misma propiedad que Firebase measurementId) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-3NKXHSWK3T"></script>
     <script>

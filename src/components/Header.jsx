@@ -139,7 +139,7 @@ export default function Header() {
                 <span></span>
               </span>
             </button>
-            <Link to="/" className="header-logo" onClick={() => setShowMobileMenu(false)}>
+            <Link to="/products" className="header-logo" onClick={() => setShowMobileMenu(false)}>
               <span className="header-logo-text">MiniSuper Curiel</span>
             </Link>
             <div className="header-mobile-right">
@@ -163,7 +163,7 @@ export default function Header() {
           </div>
 
           <nav className="header-nav desktop-nav">
-            <Link to="/" className="nav-link">
+            <Link to="/products" className="nav-link">
               <span className="nav-link-icon"><IconStore /></span>
               <span>Productos</span>
             </Link>
@@ -276,7 +276,7 @@ export default function Header() {
 
         <nav className="sidebar-nav">
           <Link
-            to="/"
+            to="/products"
             className="sidebar-link"
             onClick={() => setShowMobileMenu(false)}
           >

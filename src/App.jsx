@@ -1,112 +1,109 @@
-import { Suspense, lazy, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { AuthProvider, useAuth } from './contexts/AuthContext';
-import { CartProvider } from './contexts/CartContext';
-import { NotificationProvider } from './contexts/NotificationContext';
-import ProtectedRoute from './components/ProtectedRoute';
-import Header from './components/Header';
-import Footer from './components/Footer';
-import BottomNav from './components/BottomNav';
+import { Component, Suspense, lazy, useEffect } from 'react';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import AnalyticsPageView from './components/AnalyticsPageView';
 import EnvironmentBanner from './components/EnvironmentBanner';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import ForgotPassword from './pages/ForgotPassword';
-import ResetPassword from './pages/ResetPassword';
-import Home from './pages/Home';
-import Products from './pages/Products';
-import ProductDetail from './pages/ProductDetail';
-import Cart from './pages/Cart';
-import Orders from './pages/Orders';
-import OrderDetail from './pages/OrderDetail';
-import OrderCheckout from './pages/OrderCheckout';
-import Addresses from './pages/Addresses';
-import Profile from './pages/Profile';
+import CorporateLayout from './pages/corporate/CorporateLayout';
+import CorporateHome from './pages/corporate/CorporateHome';
 import './App.css';
 
-// Landing de temporada: se carga bajo demanda para no engordar el bundle principal.
+// La tienda en línea (cuenta, carrito, notificaciones) y la landing del Juguetón se cargan
+// bajo demanda: quien solo visita el sitio corporativo no descarga nada de eso.
+const StoreApp = lazy(() => import('./StoreApp'));
 const Navidad = lazy(() => import('./pages/Navidad'));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
-    window.scrollTo(0, 0);
+    // Instantáneo: al cambiar de página no debe verse un recorrido animado desde la posición anterior.
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, [pathname]);
   return null;
 }
 
-function AppRoutes() {
-  const { isAuthenticated, loading } = useAuth();
+const CHUNK_ERROR = /dynamically imported module|importing a module script failed|ChunkLoadError/i;
+const RELOAD_GUARD_KEY = 'chunk-reload-at';
+const RELOAD_GUARD_MS = 15 * 1000;
 
-  if (loading) {
+/**
+ * Si un despliegue nuevo cambia los nombres de los archivos mientras alguien tiene la página
+ * abierta, cargar la tienda o la landing falla. Se recarga una sola vez; si el problema sigue,
+ * se muestra un aviso con botón en vez de dejar la pantalla en blanco.
+ */
+class LoadErrorBoundary extends Component {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch(error) {
+    if (!CHUNK_ERROR.test(String(error?.message))) return;
+    try {
+      const last = Number(sessionStorage.getItem(RELOAD_GUARD_KEY) || 0);
+      if (Date.now() - last > RELOAD_GUARD_MS) {
+        sessionStorage.setItem(RELOAD_GUARD_KEY, String(Date.now()));
+        window.location.reload();
+      }
+    } catch {
+      // Sin sessionStorage: se queda el aviso con el botón de recarga.
+    }
+  }
+
+  render() {
+    if (!this.state.failed) return this.props.children;
     return (
-      <div style={{
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        height: '100vh'
-      }}>
-        <div>Cargando...</div>
+      <div role="alert" style={{ padding: '64px 16px', textAlign: 'center' }}>
+        <p style={{ marginBottom: 16 }}>No pudimos cargar esta página.</p>
+        <button type="button" onClick={() => window.location.reload()}>Recargar</button>
+        {' '}
+        <a href="/">Ir al inicio</a>
       </div>
     );
   }
+}
 
+function PageLoading() {
   return (
-    <div className="app-wrapper">
-      <ScrollToTop />
-      <AnalyticsPageView />
-      <EnvironmentBanner />
-      <Header />
-      <main className="app-main">
-        <Routes>
-          <Route path="/login" element={
-            isAuthenticated ? <Navigate to="/" replace /> : <Login />
-          } />
-          <Route path="/register" element={
-            isAuthenticated ? <Navigate to="/" replace /> : <Register />
-          } />
-          <Route path="/forgot-password" element={
-            isAuthenticated ? <Navigate to="/" replace /> : <ForgotPassword />
-          } />
-          <Route path="/reset-password" element={
-            isAuthenticated ? <Navigate to="/" replace /> : <ResetPassword />
-          } />
-          <Route path="/" element={<Products />} />
-          <Route path="/products" element={<Products />} />
-           <Route path="/products/:id" element={<ProductDetail />} /> 
-           <Route path="/cart" element={<Cart />} />
-          <Route path="/navidad" element={
-            <Suspense fallback={<div style={{ padding: '48px 16px', textAlign: 'center' }}>Cargando...</div>}>
-              <Navidad />
-            </Suspense>
-          } />
-          <Route path="/orders" element={<ProtectedRoute><Orders /></ProtectedRoute>} />
-          <Route path="/orders/:id" element={<ProtectedRoute><OrderDetail /></ProtectedRoute>} />
-          <Route path="/orders/:id/checkout" element={<ProtectedRoute><OrderCheckout /></ProtectedRoute>} />
-          <Route path="/addresses" element={<ProtectedRoute><Addresses /></ProtectedRoute>} />
-          <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </main>
-      <Footer />
-      <BottomNav />
+    <div role="status" style={{ padding: '64px 16px', textAlign: 'center' }}>
+      Cargando...
     </div>
   );
 }
 
 function App() {
   return (
-    <AuthProvider>
-      <CartProvider>
-        <NotificationProvider>
-          <BrowserRouter>
-            <AppRoutes />
-          </BrowserRouter>
-        </NotificationProvider>
-      </CartProvider>
-    </AuthProvider>
+    <BrowserRouter>
+      <ScrollToTop />
+      <AnalyticsPageView />
+      <EnvironmentBanner />
+      <LoadErrorBoundary>
+        <Routes>
+          {/* Sitio corporativo: sin contextos ni consultas al backend. */}
+          <Route element={<CorporateLayout />}>
+            <Route path="/" element={<CorporateHome />} />
+            <Route
+              path="/navidad"
+              element={
+                <Suspense fallback={<PageLoading />}>
+                  <Navidad />
+                </Suspense>
+              }
+            />
+          </Route>
+
+          {/* Tienda en línea: sigue disponible por URL directa (/products, /login, etc.). */}
+          <Route
+            path="/*"
+            element={
+              <Suspense fallback={<PageLoading />}>
+                <StoreApp />
+              </Suspense>
+            }
+          />
+        </Routes>
+      </LoadErrorBoundary>
+    </BrowserRouter>
   );
 }
 
 export default App;
-

@@ -320,7 +320,7 @@ export default function ProductDetail() {
       />
       <div className="pdp-container">
         <nav className="pdp-breadcrumb">
-          <Link to="/">Inicio</Link>
+          <Link to="/products">Inicio</Link>
           <span>›</span>
           <Link to="/products">Productos</Link>
           <span>›</span>
