@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import QRCode from 'react-qr-code';
 import { useAnalytics } from '../../hooks/useAnalytics';
 import Confetti from './Confetti';
 import {
@@ -60,19 +59,17 @@ export default function JuguetonRegistration() {
   const [registrationOpen, setRegistrationOpen] = useState(() => new Date() < REGISTRATION_DEADLINE);
   const [shareSupported] = useState(() => canShareFiles());
 
-  const qrBoxRef = useRef(null);
   const newestTicketRef = useRef(null);
   const ticketsRef = useRef([]);
 
-  // Generar la imagen cuando hay un registro pendiente y su QR ya está en el DOM.
+  // Generar la imagen cuando hay un registro pendiente.
   useEffect(() => {
     if (!pending) return undefined;
     let cancelled = false;
 
     (async () => {
       try {
-        const qrSvg = qrBoxRef.current?.querySelector('svg');
-        const blob = await renderTicketBlob({ ...pending, qrSvg, isTest: !REGISTRATION_IS_LIVE });
+        const blob = await renderTicketBlob({ ...pending, isTest: !REGISTRATION_IS_LIVE });
         if (cancelled) return;
 
         const ticket = {
@@ -251,12 +248,12 @@ export default function JuguetonRegistration() {
         </button>
 
         <p className="xmas-note">
-          Solo pedimos nombre y edad. Los usamos únicamente para organizar el {EVENT_NAME}.
+          Solo pedimos nombre y edad. Los guardamos únicamente para organizar el {EVENT_NAME} y controlar los boletos.
         </p>
 
         {!REGISTRATION_IS_LIVE && (
           <p className="jt-notice" role="note">
-            Modo de prueba: el registro todavía no se guarda y los boletos no tienen validez.
+            Ambiente de pruebas: los boletos que se generen aquí no tienen validez.
           </p>
         )}
       </form>
@@ -277,7 +274,7 @@ export default function JuguetonRegistration() {
             </button>
             {tickets.map((ticket, index) => (
               <figure
-                key={ticket.folio}
+                key={ticket.number}
                 className="jt-ticket"
                 tabIndex={-1}
                 ref={index === 0 ? newestTicketRef : undefined}
@@ -286,7 +283,7 @@ export default function JuguetonRegistration() {
                   src={ticket.url}
                   width="1080"
                   height="1560"
-                  alt={`Boleto de entrada del ${EVENT_NAME} para ${ticket.name}, folio ${ticket.folio}`}
+                  alt={`Boleto de entrada del ${EVENT_NAME} para ${ticket.name}, número de boleto ${ticket.number}`}
                 />
                 <figcaption>
                   <div className="jt-ticket__actions">
@@ -307,11 +304,6 @@ export default function JuguetonRegistration() {
             ))}
           </>
         )}
-      </div>
-
-      {/* QR oculto: su SVG se dibuja dentro de la imagen del boleto. */}
-      <div ref={qrBoxRef} hidden aria-hidden="true">
-        {pending && <QRCode value={pending.folio} size={512} />}
       </div>
 
       <Confetti burstKey={burstKey} />

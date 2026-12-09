@@ -114,26 +114,6 @@ function drawSpaced(ctx, text, x, y, spacing, align = 'left') {
   ctx.textAlign = previousAlign;
 }
 
-const QR_LOAD_TIMEOUT_MS = 8000;
-
-/** Convierte el SVG del QR en una imagen dibujable. Usa data URL: no hay nada que revocar. */
-async function loadSvgAsImage(svgElement) {
-  const xml = new XMLSerializer().serializeToString(svgElement);
-  const image = new Image();
-
-  const loaded = new Promise((resolve, reject) => {
-    image.onload = resolve;
-    image.onerror = () => reject(new Error('No se pudo cargar el código QR'));
-  });
-  const timeout = new Promise((_, reject) => {
-    setTimeout(() => reject(new Error('El código QR tardó demasiado en cargar')), QR_LOAD_TIMEOUT_MS);
-  });
-
-  image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(xml)}`;
-  await Promise.race([loaded, timeout]);
-  return image;
-}
-
 // ---------- Secciones del boleto ----------
 
 function drawBackground(ctx) {
@@ -266,8 +246,8 @@ function drawPerforation(ctx, backgroundGradient) {
 function drawDetails(ctx) {
   const rows = [
     { label: 'FECHA', value: formatEventDate(EVENT_DATE) },
-    { label: 'HORA', value: EVENT_TIME || '3:00 p.m.' },
-    { label: 'LUGAR', value: EVENT_PLACE || 'Mini Super Curiel - Calle progreso 10 yutanduchi de guerre' },
+    { label: 'HORA', value: EVENT_TIME || 'Inicia 3:00 p.m.' },
+    { label: 'LUGAR', value: EVENT_PLACE || 'Mini Super Curiel - Calle progreso 10 Yutanduchi de Guerrero' },
   ];
 
   ctx.textAlign = 'left';
@@ -285,7 +265,7 @@ function drawDetails(ctx) {
   });
 }
 
-function drawAccess(ctx, folio, qrImage) {
+function drawAccess(ctx, ticketNumber) {
   ctx.strokeStyle = '#eadfc6';
   ctx.lineWidth = 3;
   ctx.beginPath();
@@ -293,39 +273,31 @@ function drawAccess(ctx, folio, qrImage) {
   ctx.lineTo(CONTENT_LEFT + CONTENT_WIDTH, 1078);
   ctx.stroke();
 
-  // Marco blanco del QR.
-  const box = { x: CONTENT_LEFT, y: 1112, size: 280 };
+  // Placa blanca con el número de boleto.
+  const box = { x: CONTENT_LEFT, y: 1108, w: CONTENT_WIDTH, h: 232 };
   ctx.save();
   ctx.shadowColor = 'rgba(0, 0, 0, 0.12)';
   ctx.shadowBlur = 18;
   ctx.shadowOffsetY = 6;
   ctx.fillStyle = '#ffffff';
-  roundedRectPath(ctx, box.x, box.y, box.size, box.size, 28);
+  roundedRectPath(ctx, box.x, box.y, box.w, box.h, 28);
   ctx.fill();
   ctx.restore();
-  ctx.drawImage(qrImage, box.x + 20, box.y + 20, box.size - 40, box.size - 40);
 
-  const textX = box.x + box.size + 44;
-  const textWidth = CONTENT_LEFT + CONTENT_WIDTH - textX;
-
-  ctx.textAlign = 'left';
   ctx.fillStyle = COLOR.muted;
-  ctx.font = `700 24px ${FONT}`;
-  drawSpaced(ctx, 'FOLIO', textX, 1172, 4);
+  ctx.font = `700 26px ${FONT}`;
+  drawSpaced(ctx, 'NÚMERO DE BOLETO', CENTER_X, box.y + 62, 5, 'center');
 
-  ctx.fillStyle = COLOR.ink;
-  const folioSize = fitFontSize(ctx, folio, 800, textWidth, 52, 30, MONO);
-  ctx.font = `800 ${folioSize}px ${MONO}`;
-  ctx.textAlign = 'left';
-  ctx.fillText(folio, textX, 1238);
+  const text = String(ticketNumber);
+  ctx.fillStyle = COLOR.red;
+  const numberSize = fitFontSize(ctx, text, 800, box.w - 80, 150, 70);
+  ctx.font = `800 ${numberSize}px ${FONT}`;
+  ctx.textAlign = 'center';
+  ctx.fillText(text, CENTER_X, box.y + 188);
 
   ctx.fillStyle = COLOR.muted;
   ctx.font = `400 27px ${FONT}`;
-  wrapLines(
-    ctx,
-    'Presenta este boleto, impreso o en tu celular, el día del evento.',
-    textWidth,
-  ).forEach((line, i) => ctx.fillText(line, textX, 1292 + i * 38));
+  ctx.fillText('Presenta este boleto, impreso o en tu celular, el día del evento.', CENTER_X, 1388);
 }
 
 function drawFooter(ctx) {
@@ -355,19 +327,15 @@ function drawTestWatermark(ctx) {
 
 /**
  * Dibuja el boleto y devuelve un PNG.
- * @param {{ name: string, age: number, folio: string, qrSvg: SVGElement, isTest: boolean }} data
+ * @param {{ name: string, age: number, number: number, isTest: boolean }} data
  * @returns {Promise<Blob>}
  */
-export async function renderTicketBlob({ name, age, folio, qrSvg, isTest }) {
-  if (!qrSvg) throw new Error('Falta el código QR');
-
+export async function renderTicketBlob({ name, age, number, isTest }) {
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas no disponible');
-
-  const qrImage = await loadSvgAsImage(qrSvg);
 
   const backgroundGradient = drawBackground(ctx);
   drawCard(ctx);
@@ -375,7 +343,7 @@ export async function renderTicketBlob({ name, age, folio, qrSvg, isTest }) {
   drawChild(ctx, name, age);
   drawPerforation(ctx, backgroundGradient);
   drawDetails(ctx);
-  drawAccess(ctx, folio, qrImage);
+  drawAccess(ctx, number);
   drawFooter(ctx);
   if (isTest) drawTestWatermark(ctx);
 

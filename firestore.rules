@@ -1,0 +1,58 @@
+rules_version = '2';
+
+// Reglas de Firestore. Hoy solo se usa para el registro del Juguetón (/navidad).
+//
+// Modelo:
+//   events/jugueton-2026                    { last }   último número de boleto entregado
+//   events/jugueton-2026/tickets/{número}   { number, name, age, guardianConsent, createdAt }
+//
+// Quien visita la web puede registrar un boleto, pero NO puede leer, editar ni borrar boletos:
+// la lista se consulta en la consola de Firebase. Un boleto solo se acepta junto con el
+// incremento del contador (misma transacción), así los números son consecutivos y sin huecos.
+// Para el siguiente año: cambiar 'jugueton-2026' (aquí y en src/pages/navidad/juguetonService.js).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /events/{eventId} {
+      // El contador se lee para saber cuál es el siguiente número. No contiene datos personales.
+      allow get: if eventId == 'jugueton-2026';
+      allow list, delete: if false;
+
+      // Primer boleto: crea el contador en 50 junto con el boleto 50.
+      allow create: if eventId == 'jugueton-2026'
+        && request.resource.data.keys().hasOnly(['last'])
+        && request.resource.data.last == 50
+        && existsAfter(/databases/$(database)/documents/events/$(eventId)/tickets/50);
+
+      // Siguientes boletos: el contador sube de uno en uno y el boleto se crea en el mismo paso.
+      allow update: if eventId == 'jugueton-2026'
+        && request.resource.data.keys().hasOnly(['last'])
+        && request.resource.data.last is int
+        && request.resource.data.last == resource.data.last + 1
+        && existsAfter(/databases/$(database)/documents/events/$(eventId)/tickets/$(string(request.resource.data.last)));
+
+      match /tickets/{ticketId} {
+        allow read, update, delete: if false;
+
+        allow create: if eventId == 'jugueton-2026'
+          && request.resource.data.keys().hasOnly(['number', 'name', 'age', 'guardianConsent', 'createdAt'])
+          && request.resource.data.number is int
+          && ticketId == string(request.resource.data.number)
+          && request.resource.data.name is string
+          && request.resource.data.name.size() >= 1
+          && request.resource.data.name.size() <= 40
+          && request.resource.data.age is int
+          && request.resource.data.age >= 0
+          && request.resource.data.age <= 10
+          && request.resource.data.guardianConsent == true
+          && request.resource.data.createdAt == request.time
+          && getAfter(/databases/$(database)/documents/events/$(eventId)).data.last == request.resource.data.number;
+      }
+    }
+
+    // Todo lo demás está cerrado.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

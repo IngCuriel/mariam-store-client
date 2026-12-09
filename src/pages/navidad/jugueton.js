@@ -21,8 +21,6 @@ export const REGISTRATION_DEADLINE = EVENT_DATE;
 /** Edad máxima que ofrece el formulario (en años). */
 export const MAX_CHILD_AGE = 10;
 
-/** Prefijo del folio del boleto. */
-export const FOLIO_PREFIX = 'JT26';
 
 export const NAME_MAX_LENGTH = 40;
 
