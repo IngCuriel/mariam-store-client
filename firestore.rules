@@ -3,52 +3,119 @@ rules_version = '2';
 // Reglas de Firestore. Hoy solo se usa para el registro del Juguetón (/navidad).
 //
 // Modelo:
-//   events/jugueton-2026                    { last }   último número de boleto entregado
-//   events/jugueton-2026/tickets/{número}   { number, name, age, guardianConsent, createdAt }
+//   events/jugueton-2026                    { last }                último número de boleto entregado
+//   events/jugueton-2026/tickets/{número}   { number, name, age, guardianConsent, createdAt, uid }
+//   events/jugueton-2026/guardians/{uid}    { count, lastRemoved? } peques registrados por esa persona
 //
-// Quien visita la web puede registrar un boleto, pero NO puede leer, editar ni borrar boletos:
-// la lista se consulta en la consola de Firebase. Un boleto solo se acepta junto con el
-// incremento del contador (misma transacción), así los números son consecutivos y sin huecos.
-// Para el siguiente año: cambiar 'jugueton-2026' (aquí y en src/pages/navidad/juguetonService.js).
+// "Persona" = inicio de sesión anónimo de Firebase Auth (uno por dispositivo/navegador).
+// Requiere habilitar el proveedor "Anónimo" en Authentication > Sign-in method.
+//
+// - Cada persona puede registrar hasta 3 peques y puede leer SOLO los boletos que ella creó.
+// - Nadie puede editar boletos desde la web. Cada persona solo puede borrar los suyos (por si se equivocó). La lista completa se consulta en la
+//   consola de Firebase.
+// - Un boleto solo se acepta junto con el incremento del contador y del conteo de la persona
+//   (misma transacción), así los números son consecutivos y el límite no se puede saltar.
+// - El registro cierra el 25 de dic de 2026 inclusive (26 de dic 00:00 hora de México = 06:00 UTC).
+// Para el siguiente año: cambiar 'jugueton-2026', las fechas y el 50 inicial (aquí y en
+// src/pages/navidad/jugueton.js y juguetonService.js).
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    function signedIn() {
+      return request.auth != null;
+    }
+
     match /events/{eventId} {
       // El contador se lee para saber cuál es el siguiente número. No contiene datos personales.
-      allow get: if eventId == 'jugueton-2026';
+      allow get: if signedIn() && eventId == 'jugueton-2026';
       allow list, delete: if false;
 
       // Primer boleto: crea el contador en 50 junto con el boleto 50.
-      allow create: if eventId == 'jugueton-2026'
+      allow create: if signedIn() && eventId == 'jugueton-2026'
+        && request.time < timestamp.value('2026-12-26T06:00:00Z')
         && request.resource.data.keys().hasOnly(['last'])
         && request.resource.data.last == 50
         && existsAfter(/databases/$(database)/documents/events/$(eventId)/tickets/50);
 
       // Siguientes boletos: el contador sube de uno en uno y el boleto se crea en el mismo paso.
-      allow update: if eventId == 'jugueton-2026'
+      allow update: if signedIn() && eventId == 'jugueton-2026'
+        && request.time < timestamp.value('2026-12-26T06:00:00Z')
         && request.resource.data.keys().hasOnly(['last'])
         && request.resource.data.last is int
         && request.resource.data.last == resource.data.last + 1
         && existsAfter(/databases/$(database)/documents/events/$(eventId)/tickets/$(string(request.resource.data.last)));
 
-      match /tickets/{ticketId} {
-        allow read, update, delete: if false;
+      // Conteo de peques por persona: solo la propia persona, de uno en uno y hasta 3.
+      match /guardians/{guardianId} {
+        allow get: if signedIn() && request.auth.uid == guardianId && eventId == 'jugueton-2026';
+        allow list, delete: if false;
 
-        allow create: if eventId == 'jugueton-2026'
-          && request.resource.data.keys().hasOnly(['number', 'name', 'age', 'guardianConsent', 'createdAt'])
+        allow create: if signedIn() && request.auth.uid == guardianId && eventId == 'jugueton-2026'
+          && request.time < timestamp.value('2026-12-26T06:00:00Z')
+          && request.resource.data.keys().hasOnly(['count'])
+          && request.resource.data.count == 1;
+
+        // Sube de uno en uno (hasta 3) al registrar, o baja de uno en uno al eliminar un boleto
+        // propio. Para bajar hay que indicar `lastRemoved`: un boleto de esta persona que existe
+        // ahora y desaparece en la misma operación. Así no se puede bajar el conteo sin borrar.
+        allow update: if signedIn() && request.auth.uid == guardianId && eventId == 'jugueton-2026'
+          && request.time < timestamp.value('2026-12-26T06:00:00Z')
+          && (
+            (request.resource.data.keys().hasOnly(['count'])
+              && request.resource.data.count is int
+              && request.resource.data.count == resource.data.count + 1
+              && request.resource.data.count <= 3)
+            || (request.resource.data.keys().hasOnly(['count', 'lastRemoved'])
+              && request.resource.data.count is int
+              && request.resource.data.count == resource.data.count - 1
+              && request.resource.data.count >= 0
+              && request.resource.data.lastRemoved is int
+              && exists(/databases/$(database)/documents/events/$(eventId)/tickets/$(string(request.resource.data.lastRemoved)))
+              && get(/databases/$(database)/documents/events/$(eventId)/tickets/$(string(request.resource.data.lastRemoved))).data.uid == request.auth.uid
+              && !existsAfter(/databases/$(database)/documents/events/$(eventId)/tickets/$(string(request.resource.data.lastRemoved))))
+          );
+      }
+
+      match /tickets/{ticketId} {
+        // Cada persona solo ve sus propios boletos (la consulta debe filtrar por su uid).
+        allow get, list: if signedIn() && eventId == 'jugueton-2026' && resource.data.uid == request.auth.uid;
+        allow update: if false;
+
+        // Cada persona puede eliminar sus propios boletos (por si se equivocó) mientras el registro
+        // esté abierto, y solo junto con la baja de su conteo en la misma operación.
+        allow delete: if signedIn() && eventId == 'jugueton-2026'
+          && resource.data.uid == request.auth.uid
+          && request.time < timestamp.value('2026-12-26T06:00:00Z')
+          && getAfter(/databases/$(database)/documents/events/$(eventId)/guardians/$(request.auth.uid)).data.lastRemoved == resource.data.number
+          && getAfter(/databases/$(database)/documents/events/$(eventId)/guardians/$(request.auth.uid)).data.count
+            == get(/databases/$(database)/documents/events/$(eventId)/guardians/$(request.auth.uid)).data.count - 1;
+
+        allow create: if signedIn() && eventId == 'jugueton-2026'
+          && request.resource.data.keys().hasOnly(['number', 'name', 'age', 'guardianConsent', 'createdAt', 'uid'])
+          && request.resource.data.uid == request.auth.uid
           && request.resource.data.number is int
           && ticketId == string(request.resource.data.number)
           && request.resource.data.name is string
           && request.resource.data.name.size() >= 1
           && request.resource.data.name.size() <= 40
+          && request.resource.data.name.matches('.*[^ ].*')
           && request.resource.data.age is int
           && request.resource.data.age >= 0
           && request.resource.data.age <= 10
           && request.resource.data.guardianConsent == true
           && request.resource.data.createdAt == request.time
-          // Fecha límite de registro: 25 de diciembre inclusive (26 de dic 00:00 hora de México = 06:00 UTC).
+          // Fecha límite de registro: 25 de diciembre inclusive.
           && request.time < timestamp.value('2026-12-26T06:00:00Z')
-          && getAfter(/databases/$(database)/documents/events/$(eventId)).data.last == request.resource.data.number;
+          // El contador general avanza al número de este boleto.
+          && getAfter(/databases/$(database)/documents/events/$(eventId)).data.last == request.resource.data.number
+          // El conteo de la persona avanza de uno en uno (máximo 3 peques).
+          && (
+            (!exists(/databases/$(database)/documents/events/$(eventId)/guardians/$(request.auth.uid))
+              && getAfter(/databases/$(database)/documents/events/$(eventId)/guardians/$(request.auth.uid)).data.count == 1)
+            || (exists(/databases/$(database)/documents/events/$(eventId)/guardians/$(request.auth.uid))
+              && getAfter(/databases/$(database)/documents/events/$(eventId)/guardians/$(request.auth.uid)).data.count
+                == get(/databases/$(database)/documents/events/$(eventId)/guardians/$(request.auth.uid)).data.count + 1)
+          );
       }
     }
 

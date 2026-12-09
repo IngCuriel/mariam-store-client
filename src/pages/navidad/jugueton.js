@@ -31,6 +31,9 @@ export function formatRegistrationLastDay() {
   }).format(new Date(REGISTRATION_DEADLINE.getTime() - 1));
 }
 
+/** Máximo de peques que puede registrar una persona (por dispositivo). Debe coincidir con `firestore.rules`. */
+export const MAX_CHILDREN_PER_USER = 3;
+
 /** Edad máxima que ofrece el formulario (en años). */
 export const MAX_CHILD_AGE = 10;
 
