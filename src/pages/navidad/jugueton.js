@@ -8,7 +8,7 @@ export const EVENT_NAME = `${EVENT_TITLE} ${EVENT_YEAR}`;
 /** Zona horaria del evento, para que la fecha no cambie según dónde esté quien consulta. */
 export const EVENT_TIMEZONE = 'America/Mexico_City';
 
-/** Inicio del día del evento: 26 de dic de 2026, 00:00 en Ciudad de México (UTC-6, sin horario de verano). */
+/** Inicio del día del evento: 27 de dic de 2026, 00:00 en Ciudad de México (UTC-6, sin horario de verano). */
 export const EVENT_DATE = new Date(`${EVENT_YEAR}-12-27T00:00:00-06:00`);
 
 /** Horario y lugar. Mientras sean null se muestra "por confirmar". Ej: '4:00 p. m.' */

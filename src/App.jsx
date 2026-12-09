@@ -10,6 +10,7 @@ import './App.css';
 // bajo demanda: quien solo visita el sitio corporativo no descarga nada de eso.
 const StoreApp = lazy(() => import('./StoreApp'));
 const Navidad = lazy(() => import('./pages/Navidad'));
+const Eventos = lazy(() => import('./pages/corporate/Eventos'));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -81,6 +82,14 @@ function App() {
           {/* Sitio corporativo: sin contextos ni consultas al backend. */}
           <Route element={<CorporateLayout />}>
             <Route path="/" element={<CorporateHome />} />
+            <Route
+              path="/eventos"
+              element={
+                <Suspense fallback={<PageLoading />}>
+                  <Eventos />
+                </Suspense>
+              }
+            />
             <Route
               path="/navidad"
               element={
