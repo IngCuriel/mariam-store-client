@@ -285,7 +285,7 @@ export default function JuguetonRegistration() {
 
     const name = sanitizeChildName(form.name);
     if (!name) {
-      setError('Escribe el nombre del niño o la niña.');
+      setError('Escribe el nombre completo del niño o la niña.');
       return;
     }
     if (form.age === '') {
@@ -430,14 +430,14 @@ export default function JuguetonRegistration() {
           <h3 className="jt-form__title">Datos del peque</h3>
 
           <div className="xmas-field">
-            <label className="xmas-field__label" htmlFor="jt-name">Nombre</label>
+            <label className="xmas-field__label" htmlFor="jt-name">Nombre completo</label>
             <input
               id="jt-name"
               type="text"
               className="xmas-input"
               maxLength={NAME_MAX_LENGTH}
               autoComplete="off"
-              placeholder="Ej: Sofía"
+              placeholder="Ej: Sofía Pérez López"
               value={form.name}
               onChange={(e) => {
                 const { value } = e.target;
