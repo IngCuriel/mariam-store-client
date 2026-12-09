@@ -46,6 +46,8 @@ service cloud.firestore {
           && request.resource.data.age <= 10
           && request.resource.data.guardianConsent == true
           && request.resource.data.createdAt == request.time
+          // Fecha límite de registro: 25 de diciembre inclusive (26 de dic 00:00 hora de México = 06:00 UTC).
+          && request.time < timestamp.value('2026-12-26T06:00:00Z')
           && getAfter(/databases/$(database)/documents/events/$(eventId)).data.last == request.resource.data.number;
       }
     }

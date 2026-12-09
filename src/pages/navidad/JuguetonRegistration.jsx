@@ -7,6 +7,7 @@ import {
   NAME_MAX_LENGTH,
   REGISTRATION_DEADLINE,
   formatAge,
+  formatRegistrationLastDay,
   sanitizeChildName,
 } from './jugueton';
 import { REGISTRATION_IS_LIVE, registerChild } from './juguetonService';
@@ -195,14 +196,14 @@ export default function JuguetonRegistration() {
         <h3 className="jt-form__title">Datos del peque</h3>
 
         <div className="xmas-field">
-          <label className="xmas-field__label" htmlFor="jt-name">Nombre</label>
+          <label className="xmas-field__label" htmlFor="jt-name">Nombre completo</label>
           <input
             id="jt-name"
             type="text"
             className="xmas-input"
             maxLength={NAME_MAX_LENGTH}
             autoComplete="off"
-            placeholder="Ej: Sofía"
+            placeholder="Ej: Sofía Curiel caballero"
             value={form.name}
             onChange={(e) => {
               const { value } = e.target;
@@ -250,6 +251,11 @@ export default function JuguetonRegistration() {
         <p className="xmas-note">
           Solo pedimos nombre y edad. Los guardamos únicamente para organizar el {EVENT_NAME} y controlar los boletos.
         </p>
+
+        <p className="xmas-note">
+          Puedes registrarte hasta el {formatRegistrationLastDay()}.
+        </p>
+
 
         {!REGISTRATION_IS_LIVE && (
           <p className="jt-notice" role="note">

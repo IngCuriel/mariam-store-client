@@ -15,8 +15,21 @@ export const EVENT_DATE = new Date(`${EVENT_YEAR}-12-27T00:00:00-06:00`);
 export const EVENT_TIME = null;
 export const EVENT_PLACE = null;
 
-/** El registro cierra cuando empieza el día del evento. */
-export const REGISTRATION_DEADLINE = EVENT_DATE;
+/**
+ * Último día para registrarse: 25 de diciembre (inclusive). El registro cierra cuando empieza
+ * el 26, a las 00:00 de Ciudad de México. Debe coincidir con `firestore.rules`
+ * (ahí en UTC: 2026-12-26T06:00:00Z).
+ */
+export const REGISTRATION_DEADLINE = new Date(`${EVENT_YEAR}-12-26T00:00:00-06:00`);
+
+/** "25 de diciembre": último día de registro, para mostrarlo en la página. */
+export function formatRegistrationLastDay() {
+  return new Intl.DateTimeFormat('es-MX', {
+    timeZone: EVENT_TIMEZONE,
+    day: 'numeric',
+    month: 'long',
+  }).format(new Date(REGISTRATION_DEADLINE.getTime() - 1));
+}
 
 /** Edad máxima que ofrece el formulario (en años). */
 export const MAX_CHILD_AGE = 10;
