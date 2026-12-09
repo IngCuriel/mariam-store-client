@@ -1,0 +1,1422 @@
+/* ==========================================================================
+   Sitio corporativo de MiniSuper Curiel.
+   Todas las clases llevan el prefijo `corp-` para no chocar con la tienda.
+   Mobile first: lo base es móvil; se amplía en 480, 720, 860 y 960 px.
+   ========================================================================== */
+
+html:has(.corp) {
+  scroll-behavior: smooth;
+}
+
+.corp {
+  --c-red: #dc143c;
+  --c-red-d: #a80f2c;
+  --c-ink: #171717;
+  --c-ink-2: #262626;
+  --c-cream: #fff8f3;
+  --c-tint: #fdf1ea;
+  --c-line: #eadfd6;
+  --c-mut: #625c57;
+  --c-gold: #f0b432;
+  --c-gold-d: #d99a1a;
+  --radius: 20px;
+  --shadow: 0 10px 30px rgba(23, 23, 23, 0.08);
+  --header-h: 68px;
+
+  font-family: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--c-ink);
+  background: #fff;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+.corp img,
+.corp svg {
+  max-width: 100%;
+}
+
+.corp ul {
+  list-style: none;
+}
+
+/* :where() deja la especificidad en cero: así no pisa el color de los botones ni de otros enlaces. */
+:where(.corp) a {
+  color: inherit;
+}
+
+.corp :focus-visible {
+  outline: 3px solid var(--c-ink);
+  outline-offset: 3px;
+}
+
+.corp-section--dark :focus-visible,
+.corp-footer :focus-visible,
+.corp-event :focus-visible,
+.corp-trust :focus-visible {
+  outline-color: var(--c-gold);
+}
+
+.corp-container {
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.corp-skip {
+  position: absolute;
+  left: 12px;
+  top: -64px;
+  z-index: 300;
+  padding: 10px 16px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--c-ink);
+  border-radius: 10px;
+  text-decoration: none;
+  transition: top 0.15s ease;
+}
+
+.corp-skip:focus {
+  top: 12px;
+}
+
+/* ---------- Botones ---------- */
+
+.corp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 24px;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+}
+
+.corp-btn:active {
+  transform: scale(0.97);
+}
+
+.corp-btn--primary {
+  color: #fff;
+  background: var(--c-red);
+  box-shadow: 0 8px 18px rgba(220, 20, 60, 0.28);
+}
+
+.corp-btn--primary:hover {
+  background: var(--c-red-d);
+}
+
+.corp-btn--ghost {
+  color: var(--c-red);
+  background: transparent;
+  border-color: var(--c-red);
+}
+
+.corp-btn--ghost:hover {
+  background: rgba(220, 20, 60, 0.08);
+}
+
+.corp-btn--gold {
+  color: #3b2a00;
+  background: var(--c-gold);
+  box-shadow: 0 8px 18px rgba(245, 197, 66, 0.35);
+}
+
+.corp-btn--gold:hover {
+  background: var(--c-gold-d);
+}
+
+/* ---------- Encabezado ---------- */
+
+.corp-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: saturate(1.4) blur(10px);
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.corp-header.is-scrolled {
+  border-color: var(--c-line);
+  box-shadow: 0 6px 20px rgba(23, 23, 23, 0.06);
+}
+
+.corp-header__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: var(--header-h);
+}
+
+.corp-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  color: var(--c-ink);
+}
+
+.corp-brand img {
+  border-radius: 9px;
+}
+
+.corp-brand--light {
+  color: #fff;
+}
+
+/* Logo oficial: placa roja con borde dorado, recortada al texto. */
+.corp-logo {
+  display: block;
+  width: auto;
+  border: 2px solid var(--c-gold);
+  border-radius: 10px;
+}
+
+.corp-logo--sm {
+  height: 38px;
+}
+
+.corp-logo--md {
+  height: 44px;
+}
+
+.corp-logo--lg {
+  height: 56px;
+}
+
+.corp-nav {
+  display: none;
+}
+
+.corp-nav ul {
+  display: flex;
+  gap: 4px;
+}
+
+.corp-nav__link {
+  display: block;
+  padding: 10px 14px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #3a3633;
+  text-decoration: none;
+  border-radius: 999px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.corp-nav__link:hover {
+  color: var(--c-red);
+  background: rgba(220, 20, 60, 0.07);
+}
+
+.corp-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.corp-header__cta {
+  display: none;
+  min-height: 44px;
+}
+
+.corp-burger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: var(--c-ink);
+  background: #fff;
+  border: 1px solid var(--c-line);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.corp-drawer-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  justify-content: flex-end;
+  background: rgba(23, 23, 23, 0.55);
+  animation: corp-fade 0.2s ease;
+}
+
+.corp-drawer {
+  width: min(86vw, 340px);
+  height: 100%;
+  padding: 16px 20px 28px;
+  overflow-y: auto;
+  background: #fff;
+  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.25);
+  animation: corp-slide 0.25s ease;
+}
+
+.corp-drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.corp-drawer__list {
+  display: grid;
+  gap: 2px;
+}
+
+.corp-drawer__link {
+  display: block;
+  padding: 14px 12px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.corp-drawer__link:hover {
+  color: var(--c-red);
+}
+
+/* ---------- Portada ---------- */
+
+.corp-hero {
+  padding: 6px 0 52px;
+  background:
+    radial-gradient(circle at 92% 8%, rgba(220, 20, 60, 0.1), transparent 42%),
+    var(--c-cream);
+}
+
+.corp-hero__grid {
+  display: grid;
+  gap: 32px;
+  align-items: center;
+}
+
+.corp-hero__copy {
+  animation: corp-rise 0.6s ease both;
+}
+
+.corp-hero h1 {
+  font-size: clamp(2.1rem, 7.4vw, 3.7rem);
+  line-height: 1.07;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.corp-hero h1 span {
+  color: var(--c-red);
+}
+
+.corp-hero__lead {
+  max-width: 520px;
+  margin-top: 16px;
+  font-size: 1.05rem;
+  color: #4a4540;
+}
+
+.corp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+}
+
+/* Celular: los botones van debajo de las fotos; pantallas anchas: junto al texto. */
+.corp-actions--side {
+  display: none;
+}
+
+.corp-actions--below {
+  margin-top: 18px;
+}
+
+@media (min-width: 860px) {
+  .corp-actions--side {
+    display: flex;
+  }
+
+  .corp-actions--below {
+    display: none;
+  }
+}
+
+.corp-hero__hours {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 24px;
+}
+
+.corp-hero__schedule {
+  font-size: 0.9rem;
+  color: var(--c-mut);
+}
+
+.corp-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  font-size: 0.85rem;
+  border-radius: 999px;
+}
+
+.corp-open__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.corp-open--yes {
+  color: #166534;
+  background: #e8f8ee;
+}
+
+.corp-open--yes .corp-open__dot {
+  animation: corp-pulse 2s ease-in-out infinite;
+}
+
+.corp-open--no {
+  color: #8a1c1c;
+  background: #fdecec;
+}
+
+/* ---------- Fotos e ilustraciones ---------- */
+
+.corp-photo {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: var(--c-tint);
+}
+
+.corp-photo img,
+.corp-photo svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Portada: la foto (o el carrusel) con la ubicación escrita debajo. */
+.corp-hero__figure {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  animation: corp-rise 0.7s 0.1s ease both;
+}
+
+.corp-hero__media {
+  position: relative;
+  width: 100%;
+}
+
+.corp-hero__place {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 18px auto 0;
+  padding: 8px 16px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--c-red);
+  background: rgba(220, 20, 60, 0.09);
+  border-radius: 999px;
+}
+
+.corp-hero__place svg {
+  flex-shrink: 0;
+}
+
+/*
+  Marco del carrusel: borde blanco tipo "passe-partout" con un filete dorado, como la placa del
+  letrero y el logo. El radio de la foto es el del marco menos el borde, para que las curvas
+  queden concéntricas.
+*/
+.corp-hero__media--framed {
+  padding: 10px;
+  background: #fff;
+  border: 2px solid var(--c-gold);
+  border-radius: 32px;
+  box-shadow:
+    0 22px 48px rgba(23, 23, 23, 0.16),
+    0 3px 8px rgba(23, 23, 23, 0.08);
+}
+
+.corp-photo--hero {
+  z-index: 1;
+  aspect-ratio: 4 / 3;
+  border-radius: 28px;
+  box-shadow: var(--shadow);
+}
+
+/* Ilustración de respaldo (sin foto real): arco vertical. */
+.corp-photo--hero.corp-photo--art {
+  max-width: 440px;
+  margin: 0 auto;
+  aspect-ratio: 420 / 480;
+  border-radius: 999px 999px 28px 28px;
+}
+
+.corp-photo--about {
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.corp-pending {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: inline-block;
+  max-width: calc(100% - 24px);
+  padding: 3px 10px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #8a4b00;
+  background: #ffe8c2;
+  border: 1px dashed #d9a520;
+  border-radius: 999px;
+}
+
+.corp-about__copy .corp-pending,
+.corp-info__pending .corp-pending {
+  position: static;
+}
+
+/* ---------- Carrusel de la portada ---------- */
+
+.corp-carousel {
+  --corp-interval: 5500ms;
+  position: relative;
+  z-index: 1;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--c-tint);
+  border-radius: 20px;
+  user-select: none;
+}
+
+.corp-carousel__viewport {
+  position: absolute;
+  inset: 0;
+  touch-action: pan-y; /* el scroll vertical sigue funcionando; el horizontal es del carrusel */
+}
+
+.corp-carousel__slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.corp-carousel__slide.is-active {
+  z-index: 1;
+  opacity: 1;
+}
+
+.corp-carousel__slide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.05);
+  transition: transform 7s ease-out;
+}
+
+.corp-carousel__slide.is-active img {
+  transform: scale(1);
+}
+
+.corp-carousel__shade {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 2;
+  height: 34%;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0));
+  pointer-events: none;
+}
+
+.corp-carousel__nav,
+.corp-carousel__toggle {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--c-ink);
+  background: rgba(255, 255, 255, 0.9);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+  transition: opacity 0.2s ease, background 0.15s ease;
+}
+
+.corp-carousel__nav:hover,
+.corp-carousel__toggle:hover {
+  background: #fff;
+}
+
+.corp-carousel__nav {
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  opacity: 0;
+}
+
+.corp-carousel__nav--prev {
+  left: 12px;
+}
+
+.corp-carousel__nav--next {
+  right: 12px;
+}
+
+/* Con mouse, las flechas aparecen al pasar por encima o al enfocar con el teclado. */
+.corp-carousel:hover .corp-carousel__nav,
+.corp-carousel:focus-within .corp-carousel__nav {
+  opacity: 1;
+}
+
+/* En pantallas táctiles no hay "hover": las flechas se ven siempre, más chicas. */
+@media (hover: none) {
+  .corp-carousel__nav {
+    width: 38px;
+    height: 38px;
+    margin-top: -19px;
+    opacity: 1;
+  }
+}
+
+.corp-carousel__toggle {
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+}
+
+.corp-carousel__dots {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  transform: translateX(-50%);
+}
+
+/* Cada punto mide 24 px de área táctil, aunque se dibuje más chico. */
+.corp-dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: width 0.3s ease;
+}
+
+.corp-dot::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.8);
+  border-radius: 999px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  transition: width 0.3s ease, background 0.3s ease;
+}
+
+.corp-dot.is-active {
+  width: 44px;
+}
+
+.corp-dot.is-active::before {
+  width: 36px;
+  background: rgba(255, 255, 255, 0.4);
+}
+
+/* La barra de progreso es el reloj del carrusel: al terminar, avanza a la siguiente foto. */
+.corp-dot.is-active::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 4px;
+  width: 0;
+  height: 8px;
+  margin-top: -4px;
+  background: #fff;
+  border-radius: 999px;
+  animation: corp-dot-fill var(--corp-interval) linear forwards;
+}
+
+.corp-carousel[data-paused='true'] .corp-dot.is-active::after {
+  animation-play-state: paused;
+}
+
+/* Pausado con el botón: la barra queda llena y no corre. */
+.corp-carousel[data-playing='false'] .corp-dot.is-active::after {
+  width: 36px;
+  animation: none;
+}
+
+@keyframes corp-dot-fill {
+  to { width: 36px; }
+}
+
+/* Sin animaciones (reducir movimiento) no hay avance automático: el botón de pausa sobra. */
+@media (prefers-reduced-motion: reduce) {
+  .corp-carousel__toggle {
+    display: none;
+  }
+
+  .corp-dot.is-active::after {
+    width: 36px;
+  }
+}
+
+/* ---------- Franja de confianza ---------- */
+
+.corp-trust {
+  color: #fff;
+  background: var(--c-red);
+}
+
+.corp-trust__grid {
+  display: grid;
+  gap: 18px 24px;
+  padding-top: 26px;
+  padding-bottom: 26px;
+}
+
+.corp-trust__grid li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.corp-trust__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 14px;
+}
+
+.corp-trust__grid strong {
+  display: block;
+  font-size: 0.98rem;
+  line-height: 1.25;
+}
+
+.corp-trust__grid span:not(.corp-trust__icon) {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.83rem;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+/* ---------- Secciones ---------- */
+
+.corp-section {
+  padding: 56px 0;
+  scroll-margin-top: calc(var(--header-h) + 8px);
+}
+
+.corp-section--tight {
+  padding: 8px 0 56px;
+}
+
+.corp-section--tint {
+  background: var(--c-cream);
+}
+
+.corp-section--dark {
+  color: #fff;
+  background: linear-gradient(160deg, var(--c-ink) 0%, var(--c-ink-2) 100%);
+}
+
+.corp-head {
+  max-width: 640px;
+  margin: 0 auto 32px;
+  text-align: center;
+}
+
+.corp-eyebrow {
+  display: inline-block;
+  margin-bottom: 10px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-red);
+}
+
+.corp-head h2,
+.corp-about h2 {
+  font-size: clamp(1.6rem, 4.6vw, 2.3rem);
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.corp-head p {
+  margin-top: 10px;
+  color: var(--c-mut);
+}
+
+.corp-head--light .corp-eyebrow {
+  color: var(--c-gold);
+}
+
+.corp-head--light p {
+  color: #cfc8c2;
+}
+
+/* ---------- Nosotros ---------- */
+
+.corp-about {
+  display: grid;
+  gap: 28px;
+  align-items: center;
+}
+
+.corp-about__copy p {
+  margin-top: 14px;
+  color: #4a4540;
+}
+
+.corp-checks {
+  display: grid;
+  gap: 10px;
+  margin: 20px 0 8px;
+}
+
+.corp-checks li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+
+.corp-checks svg {
+  flex-shrink: 0;
+  color: var(--c-red);
+}
+
+/* ---------- Tarjetas ---------- */
+
+.corp-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.corp-card {
+  padding: 18px 16px;
+  background: #fff;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.corp-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+}
+
+.corp-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 12px;
+  color: var(--c-red);
+  background: rgba(220, 20, 60, 0.09);
+  border-radius: 14px;
+}
+
+.corp-card h3 {
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.corp-card p {
+  margin-top: 6px;
+  font-size: 0.88rem;
+  color: var(--c-mut);
+}
+
+.corp-values {
+  display: grid;
+  gap: 14px;
+}
+
+.corp-card--dark {
+  padding: 24px 22px;
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.corp-card--dark .corp-card__icon {
+  color: var(--c-gold);
+  background: rgba(245, 197, 66, 0.14);
+}
+
+.corp-card--dark p {
+  color: #cfc8c2;
+}
+
+.corp-card--dark:hover {
+  box-shadow: none;
+}
+
+/* ---------- Galería ---------- */
+
+.corp-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.corp-gallery figure {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: var(--c-tint);
+  border-radius: 16px;
+}
+
+.corp-gallery img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.corp-gallery figure:hover img {
+  transform: scale(1.05);
+}
+
+.corp-gallery figcaption {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 32px 12px 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0));
+}
+
+/* ---------- Evento ---------- */
+
+.corp-event {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 26px 24px;
+  color: #fff;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(245, 197, 66, 0.2), transparent 45%),
+    linear-gradient(135deg, var(--c-ink), var(--c-ink-2));
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+}
+
+.corp-event__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  flex-shrink: 0;
+  color: var(--c-gold);
+  background: rgba(245, 197, 66, 0.14);
+  border-radius: 18px;
+}
+
+.corp-event__eyebrow {
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-gold);
+}
+
+.corp-event h2 {
+  margin-top: 2px;
+  font-size: clamp(1.5rem, 4.4vw, 2rem);
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.corp-event p {
+  margin-top: 4px;
+  color: #cfc8c2;
+}
+
+/* ---------- Visítanos ---------- */
+
+.corp-visit {
+  display: grid;
+  gap: 20px;
+}
+
+.corp-info {
+  display: grid;
+  gap: 4px;
+  padding: 8px 20px;
+  background: #fff;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+  align-self: start;
+}
+
+.corp-info li {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.corp-info li:last-child {
+  border-bottom: 0;
+}
+
+.corp-info__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  color: var(--c-red);
+  background: rgba(220, 20, 60, 0.09);
+  border-radius: 12px;
+}
+
+.corp-info strong {
+  display: block;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--c-mut);
+}
+
+.corp-info span,
+.corp-info a {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.corp-info a:hover {
+  color: var(--c-red);
+}
+
+.corp-map {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* El mapa no se tapa con nada: Google exige que su logo y atribución queden visibles. */
+.corp-map__frame {
+  flex: 1;
+  min-height: 300px;
+  background: #f6eee8;
+}
+
+.corp-map__frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 300px;
+  border: 0;
+}
+
+.corp-map__bar {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  padding: 16px 18px;
+  border-top: 1px solid var(--c-line);
+}
+
+.corp-map__bar strong {
+  display: block;
+}
+
+.corp-map__bar span {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--c-mut);
+}
+
+/* ---------- Barra de acciones (solo móvil) ---------- */
+
+.corp-actionbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 90;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid var(--c-line);
+}
+
+/* La barra solo aparece cuando los botones equivalentes de la página ya no se ven. */
+.corp-actionbar {
+  transition: transform 0.25s ease, visibility 0s linear 0s;
+}
+
+.corp-actionbar[data-visible='false'] {
+  visibility: hidden;
+  transform: translateY(100%);
+  transition: transform 0.25s ease, visibility 0s linear 0.25s;
+}
+
+.corp-actionbar .corp-btn {
+  min-height: 46px;
+  padding: 0 12px;
+  background-clip: padding-box;
+}
+
+.corp-actionbar .corp-btn--primary {
+  box-shadow: none;
+}
+
+/* ---------- Pie ---------- */
+
+.corp-footer {
+  color: #cfc8c2;
+  background: #101010;
+}
+
+.corp-footer__grid {
+  display: grid;
+  gap: 32px;
+  padding-top: 48px;
+  padding-bottom: 36px;
+}
+
+.corp-footer__brand p {
+  max-width: 340px;
+  margin: 14px 0 16px;
+  font-size: 0.92rem;
+}
+
+.corp-social {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  transition: background 0.15s ease;
+}
+
+.corp-social:hover {
+  background: var(--c-red);
+}
+
+.corp-footer__title {
+  margin-bottom: 14px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.corp-footer__list {
+  display: grid;
+  gap: 10px;
+  font-size: 0.92rem;
+}
+
+.corp-footer__list a {
+  text-decoration: none;
+}
+
+.corp-footer__list a:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.corp-footer__list--icons li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.corp-footer__list--icons svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--c-gold);
+}
+
+.corp-footer__bottom {
+  padding-top: 20px;
+  padding-bottom: 24px;
+  font-size: 0.84rem;
+  color: #8f8882;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Reservar espacio para la barra de acciones fija en móvil (la clase la pone CorporateLayout) */
+.corp--has-actionbar .corp-footer {
+  padding-bottom: 76px;
+}
+
+/* El enlace "Saltar al contenido" no debe dejar el contenido bajo el encabezado fijo */
+#contenido {
+  scroll-margin-top: calc(var(--header-h) + 8px);
+  outline: none;
+}
+
+/* Texto solo para lector de pantalla */
+.corp-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Animaciones ---------- */
+
+@keyframes corp-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes corp-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes corp-slide {
+  from { transform: translateX(40px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes corp-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+/* Con un número impar de tarjetas en 2 columnas, la última ocupa todo el ancho */
+@media (max-width: 719px) {
+  .corp-cards > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- ≥ 480 px ---------- */
+
+@media (min-width: 480px) {
+  .corp-trust__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .corp-map__bar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+/* ---------- ≥ 720 px ---------- */
+
+@media (min-width: 720px) {
+  .corp-header__cta {
+    display: inline-flex;
+  }
+
+  .corp-actionbar {
+    display: none;
+  }
+
+  .corp--has-actionbar .corp-footer {
+    padding-bottom: 0;
+  }
+
+  .corp-values {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .corp-cards {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .corp-gallery {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .corp-event {
+    flex-direction: row;
+    align-items: center;
+    gap: 24px;
+    padding: 28px 36px;
+  }
+
+  .corp-event__copy {
+    flex: 1;
+  }
+
+  .corp-section {
+    padding: 72px 0;
+  }
+
+  .corp-section--tight {
+    padding: 8px 0 72px;
+  }
+
+  .corp-card {
+    padding: 22px 20px;
+  }
+}
+
+/* ---------- ≥ 860 px ---------- */
+
+@media (min-width: 860px) {
+  .corp-hero {
+    padding: 56px 0 72px;
+  }
+
+  .corp-hero__grid {
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 48px;
+  }
+
+  .corp-about {
+    grid-template-columns: 0.95fr 1.05fr;
+    gap: 56px;
+  }
+
+  .corp-visit {
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: 24px;
+  }
+
+  .corp-map {
+    min-height: 420px;
+  }
+
+  .corp-footer__grid {
+    grid-template-columns: 1.4fr 1fr 1.3fr;
+    gap: 48px;
+  }
+}
+
+/* ---------- ≥ 960 px ---------- */
+
+@media (min-width: 960px) {
+  .corp-nav {
+    display: block;
+  }
+
+  .corp-burger,
+  .corp-drawer-overlay {
+    display: none;
+  }
+
+  .corp-trust__grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .corp-cards {
+    gap: 20px;
+  }
+}
+
+/* ---------- Pantallas muy chicas ---------- */
+
+@media (max-width: 380px) {
+  .corp-container {
+    padding: 0 16px;
+  }
+
+  .corp-actions .corp-btn {
+    flex: 1 1 100%;
+  }
+}
+
+/* En celulares el marco es un poco más delgado para no quitarle espacio a la foto */
+@media (max-width: 479px) {
+  .corp-hero__media--framed {
+    padding: 7px;
+    border-radius: 26px;
+  }
+
+  .corp-carousel {
+    border-radius: 18px;
+  }
+}
+
+/* ---------- Movimiento reducido ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.corp) {
+    scroll-behavior: auto;
+  }
+
+  .corp *,
+  .corp *::before,
+  .corp *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

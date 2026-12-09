@@ -1,0 +1,437 @@
+/* ==========================================================================
+   Página de Eventos. Prefijo `ev-`; usa las variables de `.corp`.
+   Mobile first: se amplía en 720 y 960 px.
+   ========================================================================== */
+
+.ev-hero {
+  padding: 48px 0 32px;
+  text-align: center;
+  background:
+    radial-gradient(circle at 92% 0%, rgba(220, 20, 60, 0.1), transparent 45%),
+    var(--c-cream);
+}
+
+.ev-hero h1 {
+  font-size: clamp(2.2rem, 7vw, 3.4rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+.ev-hero p {
+  max-width: 520px;
+  margin: 12px auto 0;
+  color: var(--c-mut);
+}
+
+.ev-section {
+  padding: 40px 0;
+  scroll-margin-top: calc(var(--header-h) + 8px);
+}
+
+/* ---------- Etiquetas ---------- */
+
+.ev-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-red);
+  background: rgba(220, 20, 60, 0.09);
+  border-radius: 999px;
+}
+
+.ev-badge--gold {
+  color: var(--c-gold);
+  background: rgba(240, 180, 50, 0.14);
+}
+
+/* ---------- Foto / recuadro del evento ---------- */
+
+.ev-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--c-tint);
+  border-radius: 16px;
+}
+
+.ev-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ev-media--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--c-red);
+  background:
+    radial-gradient(circle at 80% 15%, rgba(240, 180, 50, 0.28), transparent 50%),
+    linear-gradient(135deg, var(--c-tint), #fbe4d8);
+}
+
+/* ---------- Próximo evento ---------- */
+
+.ev-upcoming {
+  display: grid;
+  gap: 24px;
+  padding: 22px;
+  color: #fff;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(245, 197, 66, 0.2), transparent 45%),
+    linear-gradient(135deg, var(--c-ink), var(--c-ink-2));
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+}
+
+.ev-upcoming :focus-visible {
+  outline-color: var(--c-gold);
+}
+
+.ev-upcoming__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.ev-upcoming h2 {
+  font-size: clamp(1.8rem, 5vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.ev-upcoming__lead {
+  color: #cfc8c2;
+}
+
+.ev-facts {
+  display: grid;
+  gap: 8px;
+  margin: 4px 0 8px;
+}
+
+.ev-facts li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.ev-facts svg {
+  flex-shrink: 0;
+  color: var(--c-gold);
+}
+
+.ev-upcoming .ev-media--empty {
+  color: var(--c-gold);
+  background:
+    radial-gradient(circle at 20% 20%, rgba(220, 20, 60, 0.35), transparent 55%),
+    rgba(255, 255, 255, 0.06);
+}
+
+/* ---------- Historial ---------- */
+
+.ev-history {
+  background: #fff;
+}
+
+.ev-timeline {
+  display: grid;
+  gap: 36px;
+  list-style: none;
+}
+
+.ev-year__label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--c-ink);
+}
+
+/* Filete que acompaña al año hasta el borde derecho. */
+.ev-year__label::after {
+  content: '';
+  flex: 1;
+  height: 2px;
+  background: linear-gradient(90deg, var(--c-gold), transparent);
+  border-radius: 2px;
+}
+
+.ev-grid {
+  display: grid;
+  gap: 16px;
+}
+
+.ev-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 12px 12px 18px;
+  background: #fff;
+  border: 1px solid var(--c-line);
+  border-radius: 20px;
+  box-shadow: 0 4px 14px rgba(23, 23, 23, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ev-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+}
+
+.ev-card__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 0 6px;
+}
+
+.ev-card h4 {
+  font-size: 1.1rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.ev-card__date {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--c-mut);
+}
+
+.ev-card__text {
+  font-size: 0.95rem;
+  color: var(--c-mut);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ev-card {
+    transition: none;
+  }
+
+  .ev-card:hover {
+    transform: none;
+  }
+}
+
+/* ---------- ≥ 720 px ---------- */
+
+@media (min-width: 720px) {
+  .ev-hero {
+    padding: 72px 0 44px;
+  }
+
+  .ev-section {
+    padding: 56px 0;
+  }
+
+  .ev-upcoming {
+    grid-template-columns: 1.1fr 0.9fr;
+    align-items: center;
+    gap: 40px;
+    padding: 36px;
+  }
+
+  .ev-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ---------- ≥ 960 px ---------- */
+
+@media (min-width: 960px) {
+  .ev-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ---------- Galería de fotos del evento ---------- */
+
+.ev-gallery {
+  display: grid;
+  gap: 8px;
+}
+
+button.ev-gallery__cover {
+  display: block;
+  padding: 0;
+  border: 0;
+  cursor: zoom-in;
+  font: inherit;
+}
+
+.ev-gallery__cover img {
+  transition: transform 0.35s ease;
+}
+
+.ev-gallery__cover:hover img {
+  transform: scale(1.04);
+}
+
+.ev-gallery__count {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(23, 23, 23, 0.72);
+  border-radius: 999px;
+}
+
+.ev-gallery__thumbs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.ev-gallery__thumbs button {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  overflow: hidden;
+  cursor: zoom-in;
+  background: var(--c-tint);
+  border: 0;
+  border-radius: 10px;
+}
+
+.ev-gallery__thumbs img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.ev-gallery__thumbs button:hover img {
+  transform: scale(1.06);
+}
+
+.ev-gallery__more {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #fff;
+  background: rgba(23, 23, 23, 0.58);
+}
+
+/* ---------- Visor de fotos ---------- */
+
+.ev-lightbox {
+  width: min(96vw, 960px);
+  max-width: none;
+  max-height: 96vh;
+  margin: auto;
+  padding: 0;
+  overflow: visible;
+  color: #fff;
+  background: transparent;
+  border: 0;
+}
+
+.ev-lightbox::backdrop {
+  background: rgba(10, 10, 10, 0.88);
+}
+
+.ev-lightbox :focus-visible {
+  outline: 3px solid var(--c-gold);
+  outline-offset: 3px;
+}
+
+.ev-lightbox__body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.ev-lightbox__body > img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 78vh;
+  object-fit: contain;
+  background: #000;
+  border-radius: 12px;
+}
+
+.ev-lightbox__caption {
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.ev-lightbox__close,
+.ev-lightbox__nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: #fff;
+  cursor: pointer;
+  background: rgba(23, 23, 23, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+}
+
+.ev-lightbox__close:hover,
+.ev-lightbox__nav:hover {
+  background: var(--c-red);
+}
+
+.ev-lightbox__close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+}
+
+.ev-lightbox__nav {
+  position: absolute;
+  top: 38%;
+}
+
+.ev-lightbox__nav--prev {
+  left: 8px;
+  transform: scaleX(-1);
+}
+
+.ev-lightbox__nav--next {
+  right: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ev-gallery__cover img,
+  .ev-gallery__thumbs img {
+    transition: none;
+  }
+
+  .ev-gallery__cover:hover img,
+  .ev-gallery__thumbs button:hover img {
+    transform: none;
+  }
+}
