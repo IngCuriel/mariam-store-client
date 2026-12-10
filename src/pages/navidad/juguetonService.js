@@ -13,7 +13,8 @@ export const FIRST_TICKET_NUMBER = 50;
 /**
  * Documentos en Firestore. Deben coincidir con `firestore.rules`:
  *   events/{EVENT_DOC_ID}                    -> { last }   último número de boleto entregado
- *   events/{EVENT_DOC_ID}/tickets/{número}   -> { number, name, age, guardianConsent, createdAt, uid }
+ *   events/{EVENT_DOC_ID}/tickets/{número}   -> { number, name, age, guardianConsent, createdAt, uid, status?, deletedAt? }
+ *       status: 'active' o 'deleted'. Los boletos anteriores no lo tienen y cuentan como activos.
  *   events/{EVENT_DOC_ID}/guardians/{uid}    -> { count }  peques registrados por esa persona
  *
  * "Persona" = el dispositivo/navegador: se identifica con un inicio de sesión anónimo de
@@ -109,6 +110,7 @@ export async function registerChild({ name, age }) {
       guardianConsent: true,
       createdAt: serverTimestamp(),
       uid,
+      status: 'active',
     });
     return number;
   }, { maxAttempts: TRANSACTION_MAX_ATTEMPTS });
@@ -118,7 +120,7 @@ export async function registerChild({ name, age }) {
 }
 
 /**
- * Peques que esta persona ya registró (de menor a mayor número de boleto).
+ * Peques que esta persona ya registró y siguen activos (de menor a mayor número de boleto).
  * @returns {Promise<Array<{ number: number, name: string, age: number }>>}
  */
 export async function listMyChildren() {
@@ -131,21 +133,21 @@ export async function listMyChildren() {
   );
 
   return snapshot.docs
-    .map((ticket) => {
-      const { number, name, age } = ticket.data();
-      return { number, name, age };
-    })
+    .map((ticket) => ticket.data())
+    .filter((ticket) => ticket.status !== 'deleted') // los eliminados se conservan en la base, pero no se muestran
+    .map(({ number, name, age }) => ({ number, name, age }))
     .sort((a, b) => a.number - b.number);
 }
 
 /**
- * Elimina el registro de un peque de esta persona (por si se equivocó) y libera su lugar
- * entre los permitidos. El número de boleto NO se reutiliza: queda sin usar.
- * Las reglas exigen borrar el boleto y bajar el conteo en el mismo paso.
+ * "Elimina" el registro de un peque de esta persona (por si se equivocó) y libera su lugar
+ * entre los permitidos. El boleto NO se borra de la base de datos: se marca con
+ * status 'deleted' (y la fecha), deja de mostrarse y deja de ser válido. Su número no se reutiliza.
+ * Las reglas exigen marcar el boleto y bajar el conteo en el mismo paso.
  */
 export async function deleteChild(number) {
   const { firestore, db, uid } = await withTimeout(connect(), 'No se pudo conectar');
-  const { doc, runTransaction } = firestore;
+  const { doc, runTransaction, serverTimestamp } = firestore;
 
   const guardianRef = doc(db, 'events', EVENT_DOC_ID, 'guardians', uid);
   const ticketRef = doc(db, 'events', EVENT_DOC_ID, 'tickets', String(number));
@@ -156,7 +158,7 @@ export async function deleteChild(number) {
       const registered = guardianSnap.exists() ? guardianSnap.data().count : 0;
       if (!Number.isInteger(registered) || registered < 1) throw new Error('No hay registros que eliminar');
 
-      transaction.delete(ticketRef);
+      transaction.update(ticketRef, { status: 'deleted', deletedAt: serverTimestamp() });
       transaction.set(guardianRef, { count: registered - 1, lastRemoved: number });
     }),
     'La eliminación tardó demasiado',
