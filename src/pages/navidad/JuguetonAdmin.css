@@ -288,6 +288,12 @@
   color: #fff;
 }
 
+.ja-link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
 .ja-btn--light:hover {
   background: rgba(255, 255, 255, 0.12);
 }

@@ -17,6 +17,15 @@
         ]
       },
       {
+        "source": "/navidad/admin/**",
+        "headers": [
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex, nofollow"
+          }
+        ]
+      },
+      {
         "source": "/@(products|cart|orders|addresses|profile|login|register|forgot-password|reset-password)",
         "headers": [
           {

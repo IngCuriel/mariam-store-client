@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { EVENT_NAME, EVENT_TIMEZONE, MAX_CHILD_AGE, formatAge } from './jugueton';
 import {
@@ -469,6 +470,7 @@ function AdminPanel({ email }) {
               {online ? 'En línea' : 'Sin conexión'}
             </span>
             <span className="ja-header__email">{email}</span>
+            <Link className="ja-btn ja-btn--light ja-link" to="/navidad/admin/rifa">Rifa</Link>
             <button type="button" className="ja-btn ja-btn--light" onClick={() => signOutAdmin()}>
               Salir
             </button>
@@ -557,8 +559,11 @@ function AdminPanel({ email }) {
   );
 }
 
-export default function JuguetonAdmin() {
-  usePageMeta({ title: `Recepción ${EVENT_NAME}`, robots: 'noindex, nofollow' });
+/**
+ * Pide la sesión de recepción (login, cuenta sin permiso, errores) y, cuando es válida,
+ * muestra `children(session)`. Lo usan el panel y la página de rifa.
+ */
+export function AdminGate({ children }) {
   const session = useAdminSession();
 
   if (session.state === 'loading') {
@@ -569,7 +574,7 @@ export default function JuguetonAdmin() {
     );
   }
 
-  if (session.state === 'admin') return <AdminPanel email={session.email} />;
+  if (session.state === 'admin') return children(session);
 
   if (session.state === 'denied') {
     return (
@@ -601,4 +606,9 @@ export default function JuguetonAdmin() {
       <SignInForm />
     </LoginCard>
   );
+}
+
+export default function JuguetonAdmin() {
+  usePageMeta({ title: `Recepción ${EVENT_NAME}`, robots: 'noindex, nofollow' });
+  return <AdminGate>{(session) => <AdminPanel email={session.email} />}</AdminGate>;
 }

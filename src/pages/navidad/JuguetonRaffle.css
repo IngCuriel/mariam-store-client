@@ -1,0 +1,410 @@
+/* Rifa del Juguetón (/navidad/admin/rifa). Pensada para proyectarse en una pantalla grande. */
+
+.jr-stage {
+  --jr-gold: #f5c542;
+  --jr-cream: #fff8ec;
+
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: radial-gradient(circle at 28% 18%, #146048 0%, #0a3629 45%, #04140f 100%);
+  color: var(--jr-cream);
+}
+
+.jr-stage *,
+.jr-stage *::before,
+.jr-stage *::after {
+  box-sizing: border-box;
+}
+
+.jr-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  padding: 14px 24px;
+}
+
+.jr-eyebrow {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--jr-gold);
+}
+
+.jr-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.jr-top__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.jr-tool {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 248, 236, 0.3);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--jr-cream);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.jr-tool:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.jr-tool:focus-visible,
+.jr-hub:focus-visible,
+.jr-next:focus-visible {
+  outline: 3px solid var(--jr-gold);
+  outline-offset: 3px;
+}
+
+/* En pantalla completa la barra superior se atenúa para no distraer en la proyección. */
+.jr-stage.is-fullscreen .jr-top {
+  opacity: 0.25;
+  transition: opacity 0.2s ease;
+}
+
+.jr-stage.is-fullscreen .jr-top:hover,
+.jr-stage.is-fullscreen .jr-top:focus-within {
+  opacity: 1;
+}
+
+.jr-main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: center;
+  gap: 24px;
+  padding: 8px 24px 32px;
+}
+
+/* ---------- Ruleta ---------- */
+
+.jr-wheel-area {
+  display: flex;
+  justify-content: center;
+}
+
+.jr-wheel-wrap {
+  position: relative;
+  width: min(92vw, 62vh, 760px);
+  aspect-ratio: 1;
+}
+
+.jr-wheel {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  box-shadow: 0 0 0 6px rgba(245, 197, 66, 0.25), 0 24px 70px rgba(0, 0, 0, 0.6);
+  will-change: transform;
+}
+
+/* Tramo final: el resplandor late mientras la ruleta se arrastra. */
+.jr-wheel.is-slowing {
+  animation: jr-glow 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes jr-glow {
+  from { box-shadow: 0 0 0 6px rgba(245, 197, 66, 0.25), 0 24px 70px rgba(0, 0, 0, 0.6); }
+  to { box-shadow: 0 0 0 10px rgba(245, 197, 66, 0.7), 0 0 90px rgba(245, 197, 66, 0.55), 0 24px 70px rgba(0, 0, 0, 0.6); }
+}
+
+.jr-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.jr-pointer {
+  position: absolute;
+  top: -3.5%;
+  left: 50%;
+  z-index: 3;
+  width: 9%;
+  height: 12%;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5));
+}
+
+.jr-pointer__flap {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, #ff4d6d, #dc143c 60%, #a80f2c);
+  clip-path: polygon(50% 100%, 0 12%, 50% 0, 100% 12%);
+  transform-origin: 50% 8%;
+}
+
+.jr-hub {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  width: 24%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 6px solid var(--jr-gold);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff4d6d, #dc143c 55%, #8f0d27);
+  color: #fff;
+  font: inherit;
+  font-size: clamp(0.9rem, 2.6vw, 1.7rem);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 -6px 12px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.2s ease;
+}
+
+.jr-hub:hover:not(:disabled) {
+  transform: translate(-50%, -50%) scale(1.05);
+}
+
+.jr-hub:active:not(:disabled) {
+  transform: translate(-50%, -50%) scale(0.97);
+}
+
+.jr-hub:disabled {
+  cursor: default;
+  filter: saturate(0.5) brightness(0.8);
+}
+
+/* ---------- Panel de resultado ---------- */
+
+.jr-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  min-width: 0;
+}
+
+.jr-status {
+  margin: 0;
+  font-size: clamp(1rem, 2vw, 1.4rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--jr-gold);
+}
+
+.jr-number {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: min(100%, 360px);
+  padding: 14px 28px 10px;
+  border: 2px solid rgba(255, 248, 236, 0.18);
+  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.jr-number__label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 248, 236, 0.7);
+}
+
+.jr-number__value {
+  min-height: 1.1em;
+  font-size: clamp(3.5rem, 11vw, 8rem);
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.jr-number.is-winner {
+  border-color: var(--jr-gold);
+  background: rgba(245, 197, 66, 0.14);
+  animation: jr-pop 0.6s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.jr-number.is-winner .jr-number__value {
+  color: var(--jr-gold);
+}
+
+.jr-name {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+  animation: jr-reveal 0.8s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+}
+
+.jr-name__label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 248, 236, 0.7);
+}
+
+.jr-name__value {
+  max-width: 100%;
+  font-size: clamp(2rem, 6vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+}
+
+.jr-next {
+  min-height: 48px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--jr-gold);
+  color: #0a3629;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.jr-next:hover {
+  background: #fcd566;
+}
+
+.jr-note {
+  margin: 0;
+  max-width: 420px;
+  font-size: 0.9rem;
+  color: rgba(255, 248, 236, 0.75);
+}
+
+.jr-note--error {
+  color: #fecaca;
+}
+
+.jr-winners {
+  width: min(100%, 420px);
+  margin-top: 6px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.24);
+  text-align: left;
+}
+
+.jr-winners__title {
+  margin: 0 0 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 248, 236, 0.7);
+}
+
+.jr-winners__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jr-winners__list li {
+  display: grid;
+  grid-template-columns: 24px auto 1fr;
+  align-items: baseline;
+  gap: 10px;
+  padding: 5px 0;
+  border-top: 1px solid rgba(255, 248, 236, 0.1);
+}
+
+.jr-winners__list li:first-child {
+  border-top: 0;
+}
+
+.jr-winners__index {
+  color: rgba(255, 248, 236, 0.5);
+  font-size: 0.8rem;
+}
+
+.jr-winners__ticket {
+  font-weight: 800;
+  color: var(--jr-gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.jr-winners__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Confeti ---------- */
+
+.jr-confetti {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.jr-confetti__piece {
+  position: absolute;
+  top: -5%;
+  opacity: 0;
+  border-radius: 2px;
+  animation-name: jr-fall;
+  animation-timing-function: ease-in;
+  animation-fill-mode: forwards;
+}
+
+@keyframes jr-fall {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+  100% { opacity: 1; transform: translate(var(--jr-drift), 110vh) rotate(var(--jr-rotate)); }
+}
+
+@keyframes jr-pop {
+  0% { transform: scale(0.8); }
+  100% { transform: scale(1); }
+}
+
+@keyframes jr-reveal {
+  0% { opacity: 0; transform: translateY(24px) scale(0.9); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ---------- Pantallas anchas: ruleta a la izquierda, resultado a la derecha ---------- */
+
+@media (min-width: 960px) {
+  .jr-main {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 40px;
+    padding: 8px 48px 40px;
+  }
+
+  .jr-wheel-wrap {
+    width: min(48vw, 78vh, 820px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jr-confetti {
+    display: none;
+  }
+
+  .jr-number.is-winner,
+  .jr-name {
+    animation: none;
+  }
+}

@@ -12,6 +12,7 @@ const StoreApp = lazy(() => import('./StoreApp'));
 const Navidad = lazy(() => import('./pages/Navidad'));
 const Eventos = lazy(() => import('./pages/corporate/Eventos'));
 const JuguetonAdmin = lazy(() => import('./pages/navidad/JuguetonAdmin'));
+const JuguetonRaffle = lazy(() => import('./pages/navidad/JuguetonRaffle'));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -107,6 +108,16 @@ function App() {
             element={
               <Suspense fallback={<PageLoading />}>
                 <JuguetonAdmin />
+              </Suspense>
+            }
+          />
+
+          {/* Rifa del Juguetón (se proyecta en pantalla). Misma sesión de recepción que el panel. */}
+          <Route
+            path="/navidad/admin/rifa"
+            element={
+              <Suspense fallback={<PageLoading />}>
+                <JuguetonRaffle />
               </Suspense>
             }
           />
