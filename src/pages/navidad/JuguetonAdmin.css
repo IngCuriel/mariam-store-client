@@ -349,6 +349,106 @@
   transition: width 0.4s ease;
 }
 
+/* ---------- Por edad ---------- */
+
+.ja-ages {
+  margin-top: 14px;
+  padding: 12px 14px 14px;
+  background: var(--ja-surface);
+  border: 1px solid var(--ja-line);
+  border-radius: var(--ja-radius);
+}
+
+.ja-ages__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-bottom: 10px;
+}
+
+.ja-ages__title {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ja-ink);
+}
+
+.ja-ages__hint {
+  flex: 1 1 200px;
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--ja-muted);
+}
+
+.ja-ages__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ja-age {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  min-height: 88px;
+  padding: 8px 10px;
+  border: 1px solid var(--ja-line);
+  border-radius: 10px;
+  /* El relleno sube según cuántos peques hay de esta edad, comparado con la edad más numerosa. */
+  background: linear-gradient(to top, #e4efe9 var(--share, 0%), #fff var(--share, 0%));
+  color: var(--ja-ink);
+}
+
+.ja-age.is-empty {
+  background: #fafafa;
+  color: var(--ja-muted);
+}
+
+.ja-age__label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ja-muted);
+}
+
+.ja-age__total {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.ja-age__bar {
+  display: block;
+  width: 100%;
+  height: 4px;
+  margin-top: 4px;
+  border-radius: 999px;
+  background: var(--ja-line);
+  overflow: hidden;
+}
+
+.ja-age__bar-fill {
+  display: block;
+  width: var(--done, 0%);
+  height: 100%;
+  background: var(--ja-success);
+}
+
+.ja-age__gifts {
+  font-size: 0.7rem;
+  color: var(--ja-muted);
+  font-variant-numeric: tabular-nums;
+}
+
 /* ---------- Búsqueda y filtros ---------- */
 
 .ja-toolbar {

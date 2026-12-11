@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { usePageMeta } from '../../hooks/usePageMeta';
-import { EVENT_NAME, EVENT_TIMEZONE, formatAge } from './jugueton';
+import { EVENT_NAME, EVENT_TIMEZONE, MAX_CHILD_AGE, formatAge } from './jugueton';
 import {
   GiftAlreadyGivenError,
   TICKET_STATUS,
@@ -70,6 +70,7 @@ const stampFormatter = new Intl.DateTimeFormat('es-MX', {
   minute: '2-digit',
 });
 
+/** "<1" para los menores de un año, o el número. */
 function formatStamp(millis) {
   return millis ? stampFormatter.format(new Date(millis)) : '';
 }
@@ -291,6 +292,38 @@ function TicketCard({ ticket, duplicateOf, busy, confirming, onRequest, onConfir
   );
 }
 
+/**
+ * Cuántos peques hay de cada edad y cuántos ya recibieron regalo. Tocar una edad filtra la lista.
+ * El fondo de cada tarjeta sube según la cantidad, así se ve de un vistazo qué edades pesan más.
+ */
+function AgeBreakdown({ groups }) {
+  const max = Math.max(1, ...groups.map((group) => group.total));
+
+  return (
+    <section className="ja-ages" aria-labelledby="ja-ages-title">
+      <div className="ja-ages__head">
+        <h2 id="ja-ages-title" className="ja-ages__title">Por edad</h2>
+        <p className="ja-ages__hint">Boletos activos y regalos entregados de cada edad.</p>
+      </div>
+      <ul className="ja-ages__grid">
+        {groups.map(({ age, total, gifts }) => (
+          <li
+            key={age}
+            className={`ja-age${total === 0 ? ' is-empty' : ''}`}
+            style={{ '--share': `${Math.round((total / max) * 100)}%`, '--done': `${total ? Math.round((gifts / total) * 100) : 0}%` }}
+            aria-label={`${formatAge(age)}: ${total} registrados, ${gifts} con regalo entregado`}
+          >
+            <span className="ja-age__label">{age === 0 ? '<1 año' : `${age} ${age === 1 ? 'año' : 'años'}`}</span>
+            <span className="ja-age__total">{total}</span>
+            <span className="ja-age__bar" aria-hidden="true"><span className="ja-age__bar-fill" /></span>
+            <span className="ja-age__gifts">{gifts} de {total}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function Stat({ label, value, tone }) {
   return (
     <div className={`ja-stat ja-stat--${tone}`}>
@@ -359,6 +392,19 @@ function AdminPanel({ email }) {
       gifts,
       pending: active.length - gifts,
     };
+  }, [tickets]);
+
+  // Boletos activos por edad (de 0 a la edad máxima del formulario, más cualquier otra que exista).
+  const ageGroups = useMemo(() => {
+    const byAge = new Map(Array.from({ length: MAX_CHILD_AGE + 1 }, (_, age) => [age, { age, total: 0, gifts: 0 }]));
+    for (const ticket of tickets ?? []) {
+      if (ticket.status !== TICKET_STATUS.ACTIVE) continue;
+      const group = byAge.get(ticket.age) ?? { age: ticket.age, total: 0, gifts: 0 };
+      group.total += 1;
+      if (ticket.giftReceived) group.gifts += 1;
+      byAge.set(ticket.age, group);
+    }
+    return [...byAge.values()].sort((a, b) => a.age - b.age);
   }, [tickets]);
 
   const counts = useMemo(
@@ -504,6 +550,8 @@ function AdminPanel({ email }) {
           ))}
           </ul>
         </div>
+
+        <AgeBreakdown groups={ageGroups} />
       </main>
     </div>
   );
