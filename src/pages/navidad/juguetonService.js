@@ -14,7 +14,8 @@ export const FIRST_TICKET_NUMBER = 50;
  * Documentos en Firestore. Deben coincidir con `firestore.rules`:
  *   events/{EVENT_DOC_ID}                    -> { last }   último número de boleto entregado
  *   events/{EVENT_DOC_ID}/tickets/{número}   -> { number, name, age, guardianConsent, createdAt, uid, status?, deletedAt? }
- *       status: 'active' o 'deleted'. Los boletos anteriores no lo tienen y cuentan como activos.
+ *       status: 'active', 'inactive' o 'deleted'. Los boletos anteriores no lo tienen y cuentan como activos.
+ *       Recepción (juguetonAdminService.js) agrega: attended, giftReceived y sus fechas.
  *   events/{EVENT_DOC_ID}/guardians/{uid}    -> { count }  peques registrados por esa persona
  *
  * "Persona" = el dispositivo/navegador: se identifica con un inicio de sesión anónimo de
@@ -37,7 +38,7 @@ export class RegistrationLimitError extends Error {
 }
 
 /** Sin conexión, Firestore reintenta en silencio: se corta la espera para avisarle a la persona. */
-async function withTimeout(promise, message) {
+export async function withTimeout(promise, message) {
   let timer;
   const timeout = new Promise((_, reject) => {
     timer = setTimeout(() => reject(new Error(message)), REQUEST_TIMEOUT_MS);
@@ -134,7 +135,8 @@ export async function listMyChildren() {
 
   return snapshot.docs
     .map((ticket) => ticket.data())
-    .filter((ticket) => ticket.status !== 'deleted') // los eliminados se conservan en la base, pero no se muestran
+    // Los eliminados y los desactivados por recepción se conservan en la base, pero no se muestran.
+    .filter((ticket) => (ticket.status ?? 'active') === 'active')
     .map(({ number, name, age }) => ({ number, name, age }))
     .sort((a, b) => a.number - b.number);
 }

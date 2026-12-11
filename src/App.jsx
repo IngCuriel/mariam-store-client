@@ -11,6 +11,7 @@ import './App.css';
 const StoreApp = lazy(() => import('./StoreApp'));
 const Navidad = lazy(() => import('./pages/Navidad'));
 const Eventos = lazy(() => import('./pages/corporate/Eventos'));
+const JuguetonAdmin = lazy(() => import('./pages/navidad/JuguetonAdmin'));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -99,6 +100,16 @@ function App() {
               }
             />
           </Route>
+
+          {/* Panel de recepción del Juguetón: sin diseño corporativo ni contextos de la tienda. */}
+          <Route
+            path="/navidad/admin"
+            element={
+              <Suspense fallback={<PageLoading />}>
+                <JuguetonAdmin />
+              </Suspense>
+            }
+          />
 
           {/* Tienda en línea: sigue disponible por URL directa (/products, /login, etc.). */}
           <Route

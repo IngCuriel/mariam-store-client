@@ -5,8 +5,11 @@ rules_version = '2';
 // Modelo:
 //   events/jugueton-2026                    { last }                último número de boleto entregado
 //   events/jugueton-2026/tickets/{número}   { number, name, age, guardianConsent, createdAt, uid, status?, deletedAt? }
-//        status: 'active' (los boletos anteriores no lo tienen y cuentan como activos) o 'deleted'
+//        status: 'active' (los boletos anteriores no lo tienen y cuentan como activos), 'inactive' o 'deleted'
+//        Los siguientes los escribe solo la recepción (panel /navidad/admin):
+//        attended, attendedAt, giftReceived, giftReceivedAt, giftReceivedBy, statusUpdatedAt
 //   events/jugueton-2026/guardians/{uid}    { count, lastRemoved? } peques registrados por esa persona
+//   admins/{uid}                            {}  existe solo para las cuentas de recepción (se crea a mano en la consola)
 //
 // "Persona" = inicio de sesión anónimo de Firebase Auth (uno por dispositivo/navegador).
 // Requiere habilitar el proveedor "Anónimo" en Authentication > Sign-in method.
@@ -15,6 +18,10 @@ rules_version = '2';
 // - Nadie puede borrar ni editar boletos desde la web. Cada persona solo puede marcar como
 //   'deleted' los suyos (por si se equivocó): el registro se conserva para llevar control. La lista completa se consulta en la
 //   consola de Firebase.
+// - La recepción inicia sesión con correo y contraseña de Firebase Auth. Su uid debe tener un
+//   documento en `admins/`. Puede leer todos los boletos y cambiar solo asistencia, regalo y
+//   estatus (activo / inactivo / eliminado), hasta el 28 de dic inclusive (29 de dic 00:00 hora
+//   de México = 06:00 UTC). Nunca borra boletos.
 // - Un boleto solo se acepta junto con el incremento del contador y del conteo de la persona
 //   (misma transacción), así los números son consecutivos y el límite no se puede saltar.
 // - El registro cierra el 25 de dic de 2026 inclusive (26 de dic 00:00 hora de México = 06:00 UTC).
@@ -25,6 +32,23 @@ service cloud.firestore {
 
     function signedIn() {
       return request.auth != null;
+    }
+
+    // Cuenta de recepción: tiene un documento en `admins/{uid}` (solo se crea desde la consola).
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // El acceso de recepción vence el 28 de dic inclusive. Debe coincidir con ADMIN_ACCESS_DEADLINE
+    // en src/pages/navidad/jugueton.js.
+    function canAdmin() {
+      return isAdmin() && request.time < timestamp.value('2026-12-29T06:00:00Z');
+    }
+
+    // Cada cuenta de recepción solo puede consultar su propio documento (para saber si es admin).
+    match /admins/{adminId} {
+      allow get: if signedIn() && request.auth.uid == adminId;
+      allow list, write: if false;
     }
 
     match /events/{eventId} {
@@ -81,16 +105,67 @@ service cloud.firestore {
       }
 
       match /tickets/{ticketId} {
+        // Campos que cambian en esta escritura (para validar que solo se toque lo permitido).
+        function changedKeys() {
+          return request.resource.data.diff(resource.data).affectedKeys();
+        }
+
+        // Un campo de fecha solo puede quedar vacío o con la hora del servidor, y solo si cambia.
+        function stampOk(key) {
+          return !changedKeys().hasAny([key])
+            || request.resource.data.get(key, null) == null
+            || request.resource.data.get(key, null) == request.time;
+        }
+
+        // Quién entregó el regalo: la propia cuenta de recepción que escribe, o vacío al deshacer.
+        function giftByOk() {
+          return !changedKeys().hasAny(['giftReceivedBy'])
+            || request.resource.data.get('giftReceivedBy', null) == null
+            || request.resource.data.get('giftReceivedBy', null) == request.auth.uid;
+        }
+
         // Cada persona solo ve sus propios boletos (la consulta debe filtrar por su uid).
-        allow get, list: if signedIn() && eventId == 'jugueton-2026' && resource.data.uid == request.auth.uid;
+        // La recepción puede leer todos.
+        allow get, list: if signedIn() && eventId == 'jugueton-2026'
+          && (resource.data.uid == request.auth.uid || canAdmin());
+
+        // Recepción: solo puede cambiar asistencia, regalo y estatus. Nunca nombre, edad ni dueño.
+        // Un boleto con regalo entregado debe seguir activo, y el regalo no se puede entregar
+        // dos veces (para volver a marcarlo hay que deshacerlo primero).
+        allow update: if canAdmin() && eventId == 'jugueton-2026'
+          && changedKeys().hasOnly([
+            'status', 'statusUpdatedAt', 'attended', 'attendedAt',
+            'giftReceived', 'giftReceivedAt', 'giftReceivedBy'
+          ])
+          && request.resource.data.get('status', 'active') in ['active', 'inactive', 'deleted']
+          && request.resource.data.get('attended', false) is bool
+          && request.resource.data.get('giftReceived', false) is bool
+          && stampOk('statusUpdatedAt')
+          && stampOk('attendedAt')
+          && stampOk('giftReceivedAt')
+          && giftByOk()
+          && (request.resource.data.get('giftReceived', false) != true
+            || request.resource.data.get('status', 'active') == 'active')
+          && (resource.data.get('giftReceived', false) != true
+            || request.resource.data.get('giftReceived', false) != true
+            || !changedKeys().hasAny(['giftReceivedAt', 'giftReceivedBy']))
+          // Al entregar el regalo debe quedar registrado quién y cuándo.
+          && (!changedKeys().hasAny(['giftReceived'])
+            || request.resource.data.get('giftReceived', false) != true
+            || (request.resource.data.get('giftReceivedBy', null) == request.auth.uid
+              && request.resource.data.get('giftReceivedAt', null) == request.time));
+
         // Los boletos nunca se borran: "eliminar" cambia su estatus a 'deleted' (y guarda cuándo).
         // Los boletos anteriores, sin campo `status`, cuentan como activos. Cada persona solo puede
         // eliminar los suyos mientras el registro esté abierto, y solo junto con la baja de su
         // conteo en la misma operación. No se puede reactivar ni cambiar ningún otro dato.
+        // Un boleto desactivado por recepción, con asistencia o con regalo entregado ya no se puede eliminar.
         allow update: if signedIn() && eventId == 'jugueton-2026'
           && resource.data.uid == request.auth.uid
           && request.time < timestamp.value('2026-12-26T06:00:00Z')
-          && resource.data.get('status', 'active') != 'deleted'
+          && resource.data.get('status', 'active') == 'active'
+          && resource.data.get('attended', false) != true
+          && resource.data.get('giftReceived', false) != true
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'deletedAt'])
           && request.resource.data.status == 'deleted'
           && request.resource.data.deletedAt == request.time

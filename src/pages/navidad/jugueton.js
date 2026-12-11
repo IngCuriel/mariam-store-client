@@ -22,6 +22,12 @@ export const EVENT_PLACE = null;
  */
 export const REGISTRATION_DEADLINE = new Date(`${EVENT_YEAR}-12-26T00:00:00-06:00`);
 
+/**
+ * Fin del acceso del panel de recepción: 28 de diciembre inclusive (vence el 29 a las 00:00 de
+ * Ciudad de México). Debe coincidir con `canAdmin()` en `firestore.rules` (en UTC: 2026-12-29T06:00:00Z).
+ */
+export const ADMIN_ACCESS_DEADLINE = new Date(`${EVENT_YEAR}-12-29T00:00:00-06:00`);
+
 /** "25 de diciembre": último día de registro, para mostrarlo en la página. */
 export function formatRegistrationLastDay() {
   return new Intl.DateTimeFormat('es-MX', {
